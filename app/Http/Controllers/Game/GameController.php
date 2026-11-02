@@ -6,21 +6,26 @@ namespace App\Http\Controllers\Game;
 
 use App\Domain\Game\Actions\CreateGameAction;
 use App\Domain\Settings\Services\SettingsService;
+use App\Events\ChatMessageCreated;
 use App\Events\GameChanged;
 use App\Events\GameHistoryChanged;
 use App\Events\GameListChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Game\StoreGameRequest;
+use App\Http\Resources\ChatMessageCollection;
 use App\Http\Resources\GameHistoryCollection;
 use App\Http\Resources\GameResource;
 use App\Http\Resources\GameSummaryResource;
+use App\Models\ChatMessage;
 use App\Models\Game;
 use App\Models\GameAction;
 use App\Models\User;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Inertia\Inertia;
+use Inertia\LiveProp;
 use Inertia\Response;
 
 class GameController extends Controller
@@ -60,6 +65,14 @@ class GameController extends Controller
                         ->get(),
                 ))->additional(['version' => $game->version]),
                 on: new GameHistoryChanged($game->id),
+                throttle: 100,
+            ),
+            'chat' => Inertia::live(
+                fn (): ChatMessageCollection => (new ChatMessageCollection(
+                    ChatMessage::query()->historyPageFor($game)->get(),
+                ))->additional(['gameId' => $game->id]),
+                on: ChatMessageCreated::class,
+                channel: new PrivateChannel("games.{$game->id}"),
                 throttle: 100,
             ),
             'settings' => fn (): array => $settings->get()->toArray(),

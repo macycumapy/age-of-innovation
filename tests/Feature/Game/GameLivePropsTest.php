@@ -46,6 +46,13 @@ final class GameLivePropsTest extends TestCase
                 ]],
                 'throttle' => 100,
             ],
+            'chat' => [
+                'listeners' => [[
+                    'channel' => ['name' => "games.{$game->id}", 'type' => 'private'],
+                    'events' => ['chat.message.created'],
+                ]],
+                'throttle' => 100,
+            ],
         ], $response->viewData('page')['liveProps']);
     }
 
