@@ -402,7 +402,7 @@ function closedActionTokenX(actionX: number, actionWidth: number): number {
     <div class="overflow-x-auto rounded-xl shadow-inner drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]">
         <svg
             :viewBox="`0 0 ${boardWidth} ${boardHeight}`"
-            class="block h-auto w-full min-w-[48rem]"
+            class="block h-auto w-full lg:min-w-[48rem]"
             role="img"
             aria-label="Игровая карта"
         >

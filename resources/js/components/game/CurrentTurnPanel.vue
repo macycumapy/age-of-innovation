@@ -175,7 +175,7 @@ function scrollToPageTop(event: MouseEvent): void {
 <template>
     <div
         v-if="game.data.status === 'active'"
-        class="sticky top-0 z-40 -mx-4 flex cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/80 bg-background/65 py-3 pr-24 pl-4 shadow-sm backdrop-blur sm:pl-24"
+        class="sticky top-0 z-40 flex shrink-0 cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/80 bg-background/65 py-3 pr-24 pl-4 shadow-sm backdrop-blur sm:pl-24 md:-mx-4"
         @click="scrollToPageTop"
     >
         <span
@@ -358,7 +358,7 @@ function scrollToPageTop(event: MouseEvent): void {
             {{ remainingSpades }}
         </span>
 
-        <div v-if="canResolvePowerOffer" class="flex shrink-0 items-center gap-2">
+        <div v-if="canResolvePowerOffer" class="flex min-w-0 flex-wrap items-center justify-center gap-2">
             <Form v-bind="PowerOfferController.form(game.data.id)" #default="{ processing }">
                 <input type="hidden" name="accept" value="0" />
                 <Button type="submit" variant="outline" :disabled="processing">Отказаться</Button>
@@ -409,7 +409,7 @@ function scrollToPageTop(event: MouseEvent): void {
             "
             :delay-duration="150"
         >
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <CurrentTurnRestartDialog v-if="game.data.canRestartCurrentTurn" :game-id="game.data.id" />
                 <Form v-bind="BridgeConfirmationController.form(game.data.id)" #default="{ processing }">
                     <Tooltip>
@@ -433,7 +433,7 @@ function scrollToPageTop(event: MouseEvent): void {
             v-else-if="
                 isCurrentUsersTurn && game.data.pendingInteraction?.type === 'place_bridge' && selectedBridgeFromHexId
             "
-            class="flex shrink-0 items-center gap-2"
+            class="flex min-w-0 flex-wrap items-center justify-center gap-2"
         >
             <CurrentTurnRestartDialog v-if="game.data.canRestartCurrentTurn" :game-id="game.data.id" />
             <Button type="button" variant="outline" size="sm" @click="emit('resetBridgeSelection')">
@@ -443,7 +443,7 @@ function scrollToPageTop(event: MouseEvent): void {
 
         <div
             v-else-if="isCurrentUsersTurn && game.data.pendingInteraction?.type === 'place_bridge'"
-            class="flex shrink-0 items-center gap-2"
+            class="flex min-w-0 flex-wrap items-center justify-center gap-2"
         >
             <CurrentTurnRestartDialog v-if="game.data.canRestartCurrentTurn" :game-id="game.data.id" />
             <Form
@@ -463,7 +463,7 @@ function scrollToPageTop(event: MouseEvent): void {
             "
             :delay-duration="150"
         >
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <Form v-bind="PalaceGuildController.destroy.form(game.data.id)" #default="{ processing }">
                     <Tooltip>
                         <TooltipTrigger as-child>
@@ -502,7 +502,7 @@ function scrollToPageTop(event: MouseEvent): void {
             v-else-if="isStartingBuildingStage && isCurrentUsersTurn && game.data.pendingStartingBuildingHexId"
             :delay-duration="150"
         >
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <div>
                     <Tooltip>
                         <TooltipTrigger as-child>
@@ -557,7 +557,7 @@ function scrollToPageTop(event: MouseEvent): void {
         </TooltipProvider>
 
         <TooltipProvider v-else-if="canSpendStartingSpade && pendingStartingSpadeHexId" :delay-duration="150">
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <Form v-bind="StartingSpadeController.destroy.form(game.data.id)" #default="{ processing }">
                     <Tooltip>
                         <TooltipTrigger as-child>

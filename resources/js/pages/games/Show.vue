@@ -1192,7 +1192,7 @@ defineOptions({
 </script>
 
 <template>
-    <div class="flex h-full min-w-0 flex-1">
+    <div class="flex min-w-0 flex-1">
         <Head :title="pageTitle" />
 
         <TurnNotification
@@ -1201,7 +1201,7 @@ defineOptions({
             :enabled="game.data.status === 'active'"
         />
 
-        <div class="flex min-w-0 flex-1 flex-col gap-6 p-4">
+        <div class="flex min-w-0 flex-1 flex-col gap-2 md:gap-6 md:p-4">
             <GameLobby
                 v-if="game.data.status === 'lobby'"
                 :game="game"
@@ -1329,7 +1329,7 @@ defineOptions({
                 />
             </Transition>
 
-            <section v-if="['active', 'finished'].includes(game.data.status)" class="grid gap-4">
+            <section v-if="['active', 'finished'].includes(game.data.status)" class="grid grid-cols-1 gap-4">
                 <FinalLeaderboard
                     v-if="game.data.phase === 'finished'"
                     :players="game.data.players"
@@ -1349,8 +1349,8 @@ defineOptions({
                     />
                 </Transition>
 
-                <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(16rem,3fr)]">
-                    <div class="grid gap-4">
+                <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(16rem,3fr)]">
+                    <div class="grid grid-cols-1 gap-4">
                         <BoardMap
                             ref="boardMapRef"
                             :board="game.data.board"
@@ -1418,7 +1418,13 @@ defineOptions({
                         />
                     </div>
 
-                    <aside class="grid gap-4">
+                    <aside
+                        class="grid grid-cols-1 gap-4"
+                        :class="
+                            game.data.status === 'active' &&
+                            'max-lg:landscape:grid-cols-[minmax(0,11fr)_minmax(0,14fr)] max-lg:landscape:items-start'
+                        "
+                    >
                         <CultBoard
                             ref="cultBoardRef"
                             :point-popups="pointPopups"
@@ -1443,15 +1449,18 @@ defineOptions({
                         />
                         <TownTileBoard
                             v-if="game.data.status === 'active'"
+                            class="max-lg:landscape:col-span-2"
                             :town-tiles="game.data.availableTownTileIds"
                         />
                         <PalaceBoard
                             v-if="game.data.status === 'active'"
+                            class="max-lg:landscape:col-span-2"
                             :palaces="game.data.availablePalaceIds"
                             :descriptions="game.data.palaceDescriptions"
                         />
                         <RoundBonusBoard
                             v-if="game.data.status === 'active' && game.data.currentRound !== 6"
+                            class="max-lg:landscape:col-span-2"
                             :offers="game.data.roundBonusOffers"
                             :descriptions="game.data.roundBonusDescriptions"
                         />

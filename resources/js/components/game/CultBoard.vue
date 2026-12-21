@@ -202,7 +202,9 @@ function disciplineOverlayStyle(discipline: KnowledgeDiscipline): CSSProperties 
 </script>
 
 <template>
-    <div class="relative overflow-hidden rounded-xl drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]">
+    <div
+        class="relative overflow-hidden rounded-xl drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)] max-lg:landscape:w-full max-lg:landscape:max-w-[95svh] max-lg:landscape:justify-self-center"
+    >
         <img :src="cultBoardUrl" alt="Поле культов" class="block h-auto w-full" />
 
         <img

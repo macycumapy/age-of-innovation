@@ -104,19 +104,24 @@ function selectedCompetency(homeland: TerrainType): Competency | undefined {
             :key="bundle.homeland"
             v-bind="PlanningBundleController.store.form(game.data.id)"
             #default="{ errors, processing }"
-            :class="['flex flex-col gap-4 rounded-xl border p-4 shadow-sm', terrainBundleClasses[bundle.homeland]]"
+            :class="[
+                'flex min-w-0 flex-col gap-4 rounded-xl border p-4 shadow-sm',
+                terrainBundleClasses[bundle.homeland],
+            ]"
         >
             <input type="hidden" name="homeland" :value="bundle.homeland" />
 
             <TooltipProvider :delay-duration="150">
-                <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+                <div
+                    class="grid grid-cols-2 items-center justify-items-center gap-3 md:grid-cols-[minmax(0,0.656fr)_minmax(0,1.752fr)_minmax(0,0.375fr)] landscape:grid-cols-[minmax(0,0.656fr)_minmax(0,1.752fr)_minmax(0,0.375fr)]"
+                >
                     <Tooltip>
                         <TooltipTrigger as-child>
                             <img
                                 :src="terrainTileImage(bundle.homeland)"
                                 :alt="`Родная местность: ${terrainNames[bundle.homeland]}`"
                                 tabindex="0"
-                                class="h-48 w-auto cursor-help rounded-md object-contain shadow-sm"
+                                class="h-28 w-auto cursor-help rounded-md object-contain shadow-sm md:h-auto md:w-full md:max-w-[7.875rem] landscape:h-auto landscape:w-full landscape:max-w-[7.875rem]"
                             />
                         </TooltipTrigger>
                         <TooltipContent class="max-w-xs">
@@ -129,7 +134,7 @@ function selectedCompetency(homeland: TerrainType): Competency | undefined {
                         <TooltipTrigger as-child>
                             <div
                                 tabindex="0"
-                                class="relative aspect-[592/338] w-full max-w-[21rem] min-w-0 cursor-help justify-self-center"
+                                class="relative order-first col-span-2 aspect-[592/338] w-full max-w-[21rem] min-w-0 cursor-help md:order-none md:col-span-1 landscape:order-none landscape:col-span-1"
                             >
                                 <img
                                     :src="factionImage(bundle.faction)"
@@ -156,7 +161,7 @@ function selectedCompetency(homeland: TerrainType): Competency | undefined {
                                 :src="roundBonusImage(bundle.roundBonus)"
                                 :alt="`Бонус раунда: ${roundBonusNames[bundle.roundBonus]}`"
                                 tabindex="0"
-                                class="h-48 w-auto cursor-help object-contain drop-shadow-sm"
+                                class="h-28 w-auto cursor-help object-contain drop-shadow-sm md:h-auto md:w-full md:max-w-[7.875rem] landscape:h-auto landscape:w-full landscape:max-w-[7.875rem]"
                             />
                         </TooltipTrigger>
                         <TooltipContent class="max-w-xs">

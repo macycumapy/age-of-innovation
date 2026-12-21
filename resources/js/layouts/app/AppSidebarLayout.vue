@@ -26,7 +26,7 @@ provideGameChatControls({ activeChat: shallowRef<GameChatControls | null>(null) 
         <div id="right-sidebar-portal" class="contents"></div>
         <AppContent
             variant="sidebar"
-            class="isolate overflow-x-clip bg-cover bg-fixed bg-center bg-no-repeat"
+            class="isolate min-w-0 overflow-x-clip bg-cover bg-fixed bg-center bg-no-repeat"
             :style="backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : undefined"
         >
             <div v-if="backgroundImage" class="absolute inset-0 -z-10 bg-background opacity-10" aria-hidden="true" />

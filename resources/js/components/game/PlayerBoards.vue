@@ -746,7 +746,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                             <TooltipTrigger as-child>
                                 <span
                                     tabindex="0"
-                                    class="relative block w-24 rounded-md shadow-sm"
+                                    class="relative block w-24 rounded-md shadow-sm max-md:portrait:w-16"
                                     :class="isRoundBonusActionAvailable(player) ? 'cursor-pointer' : 'cursor-help'"
                                     :role="isRoundBonusActionAvailable(player) ? 'button' : undefined"
                                     @click="isRoundBonusActionAvailable(player) && emit('useRoundBonusAction')"
@@ -764,7 +764,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                         v-if="isRoundBonusActionUsed(player.id)"
                                         :src="goldCrossUrl"
                                         alt="Действие использовано"
-                                        class="pointer-events-none absolute top-[26%] left-1/2 w-16 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
+                                        class="pointer-events-none absolute top-[26%] left-1/2 w-2/3 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
                                     />
                                 </span>
                             </TooltipTrigger>
@@ -785,16 +785,16 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                 :key="scholarIndex"
                                 :src="scientistImage(player.color)"
                                 alt=""
-                                class="h-auto w-12 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)] transition-opacity"
+                                class="h-auto w-12 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)] transition-opacity max-md:portrait:w-8"
                                 :class="{
                                     'opacity-35': scholarIndex > scholarsForPlayer(player.id),
                                 }"
                             />
                         </span>
 
-                        <span class="flex flex-wrap items-center gap-3">
+                        <span class="flex flex-wrap items-center gap-3 max-md:portrait:gap-2">
                             <span
-                                class="relative grid size-10 shrink-0 place-items-center"
+                                class="relative grid size-10 shrink-0 place-items-center max-md:portrait:size-6 max-md:portrait:text-xs"
                                 :aria-label="`Монеты: ${coinsForPlayer(player.id)}`"
                             >
                                 <img
@@ -808,7 +808,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                             </span>
 
                             <span
-                                class="relative grid size-10 shrink-0 place-items-center"
+                                class="relative grid size-10 shrink-0 place-items-center max-md:portrait:size-7 max-md:portrait:text-xs"
                                 :aria-label="`Инструменты: ${toolsForPlayer(player.id)}`"
                             >
                                 <img
@@ -831,7 +831,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                     :key="bridgeIndex"
                                     :src="bridgeImage(player.color)"
                                     alt=""
-                                    class="h-auto w-14 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
+                                    class="h-auto w-14 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)] max-md:portrait:w-9"
                                 />
                             </span>
 
@@ -845,7 +845,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                     :key="annexIndex"
                                     :src="annexUrl"
                                     alt=""
-                                    class="h-auto w-12 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
+                                    class="h-auto w-12 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)] max-md:portrait:w-8"
                                 />
                             </span>
                         </span>
@@ -859,7 +859,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                 <Tooltip v-for="competency in competenciesForPlayer(player.id)" :key="competency">
                                     <TooltipTrigger as-child>
                                         <span
-                                            class="relative block size-16"
+                                            class="relative block size-16 max-md:portrait:size-11"
                                             :class="
                                                 isCompetencyActionAvailable(player, competency)
                                                     ? 'cursor-pointer'
@@ -885,13 +885,13 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                             <img
                                                 :src="competencyImage(competency)"
                                                 :alt="`Компетенция ${competency}`"
-                                                class="size-16 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
+                                                class="size-full object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
                                             />
                                             <img
                                                 v-if="isCompetencyActionUsed(player, competency)"
                                                 :src="goldCrossUrl"
                                                 alt="Действие компетенции использовано"
-                                                class="pointer-events-none absolute inset-0 size-16 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
+                                                class="pointer-events-none absolute inset-0 size-full object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
                                             />
                                         </span>
                                     </TooltipTrigger>
@@ -913,7 +913,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                 :key="bookIndex"
                                 :src="bookImageUrl"
                                 alt=""
-                                class="h-auto w-10 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
+                                class="h-auto w-10 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)] max-md:portrait:w-7"
                             />
                         </span>
 
@@ -925,7 +925,7 @@ function canSacrificeFromBowl(player: GamePlayerSummary, bowl: PowerBowl): boole
                                     townTileImage(townTile, townTileIndex < (playerState(player.id)?.usedTownKeys ?? 0))
                                 "
                                 alt="Жетон города"
-                                class="h-auto w-14 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)]"
+                                class="h-auto w-14 object-contain drop-shadow-[-2px_2px_2px_rgba(0,0,0,0.45)] max-md:portrait:w-9"
                             />
                         </span>
                     </span>

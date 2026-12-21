@@ -212,12 +212,16 @@ function levelCounters(state: GamePlayerBoardState): StatCounter[] {
     <Teleport to="#right-sidebar-portal" defer>
         <aside
             class="sticky top-0 z-40 order-last h-svh shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none"
-            :class="isOpen ? 'w-[min(20rem,calc(100vw-3rem))]' : 'w-12'"
+            :class="
+                isOpen
+                    ? 'w-[min(20rem,calc(100vw-3rem))] max-md:portrait:w-6 max-lg:landscape:w-6 md:max-lg:landscape:w-12'
+                    : 'w-6 md:w-12'
+            "
             aria-label="Баланс и статистика игроков"
         >
             <button
                 type="button"
-                class="absolute inset-y-0 right-0 z-20 flex w-12 cursor-pointer flex-col items-center gap-1 overflow-y-auto rounded-r-lg bg-sidebar p-1 text-sidebar-foreground shadow-sm transition-[opacity,background-color] duration-150 ease-out hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none"
+                class="absolute inset-y-0 right-0 z-20 flex w-6 cursor-pointer flex-col items-center gap-1 overflow-x-hidden overflow-y-auto rounded-r-lg bg-sidebar p-px text-sidebar-foreground shadow-sm transition-[opacity,background-color] duration-150 ease-out hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none md:w-12 md:p-1"
                 :class="isOpen ? 'pointer-events-none opacity-0' : 'opacity-100'"
                 aria-label="Показать статистику игроков"
                 :aria-expanded="isOpen"
@@ -229,13 +233,13 @@ function levelCounters(state: GamePlayerBoardState): StatCounter[] {
                     <div
                         v-for="entry in collapsedPlayersWithStats"
                         :key="entry.player.id"
-                        class="grid w-full justify-items-center gap-2 rounded-md border border-sidebar-border py-2"
+                        class="grid w-full justify-items-center gap-1 rounded-md border border-sidebar-border py-1 md:gap-2 md:py-2"
                         :style="{ backgroundColor: playerBackgroundColor(entry.player) }"
                         :title="`${entry.player.name}: ${entry.state.passOrder === null ? `порядок хода ${entry.turnOrder}` : `порядок паса ${entry.state.passOrder}`}, ${entry.state.victoryPoints} победных очков`"
                     >
                         <span
                             v-if="entry.state.passOrder === null"
-                            class="relative grid size-6 place-items-center rounded-full border border-sidebar-border bg-sidebar/70 text-xs font-bold shadow-sm"
+                            class="relative grid size-4 place-items-center rounded-full border border-sidebar-border bg-sidebar/70 text-[10px] font-bold shadow-sm md:size-6 md:text-xs"
                             :class="{ 'ring-2 ring-emerald-400/80': entry.player.id === activePlayerId }"
                             :aria-label="`Порядок хода: ${entry.turnOrder}`"
                         >
@@ -248,17 +252,17 @@ function levelCounters(state: GamePlayerBoardState): StatCounter[] {
                         </span>
                         <span
                             v-else
-                            class="relative grid size-6 place-items-center"
+                            class="relative grid size-4 place-items-center md:size-6"
                             :aria-label="`Порядок паса: ${entry.state.passOrder}`"
                         >
                             <img :src="endOfTurnUrl" alt="" class="absolute size-full object-contain drop-shadow-md" />
-                            <span class="relative z-10 translate-y-px text-xs leading-none font-bold">
+                            <span class="relative z-10 translate-y-px text-[10px] leading-none font-bold md:text-xs">
                                 {{ entry.state.passOrder }}
                             </span>
                         </span>
 
                         <span
-                            class="relative grid size-7 place-items-center"
+                            class="relative grid size-5 place-items-center md:size-7"
                             :aria-label="`Победные очки: ${entry.state.victoryPoints}`"
                         >
                             <img
@@ -266,20 +270,24 @@ function levelCounters(state: GamePlayerBoardState): StatCounter[] {
                                 alt=""
                                 class="absolute size-full object-contain drop-shadow-md"
                             />
-                            <span class="relative z-10 text-xs font-bold text-white">
+                            <span class="relative z-10 text-[10px] font-bold text-white md:text-xs">
                                 {{ entry.state.victoryPoints }}
                             </span>
                         </span>
                     </div>
                 </TransitionGroup>
                 <span class="mt-auto shrink-0" title="Развернуть статистику игроков">
-                    <ChevronLeft class="size-6" aria-hidden="true" />
+                    <ChevronLeft class="size-4 md:size-6" aria-hidden="true" />
                 </span>
             </button>
 
             <div
-                class="absolute inset-y-0 right-0 w-[min(20rem,calc(100vw-3rem))] text-sidebar-foreground"
-                :class="{ 'pointer-events-none': !isOpen }"
+                class="absolute inset-y-0 right-0 w-[min(20rem,calc(100vw-3rem))] text-sidebar-foreground motion-reduce:transition-none max-md:portrait:fixed max-md:portrait:inset-0 max-md:portrait:z-30 max-md:portrait:w-full max-md:portrait:bg-sidebar max-md:portrait:transition-[clip-path] max-md:portrait:duration-300 max-md:portrait:ease-in-out max-lg:landscape:fixed max-lg:landscape:z-30 max-lg:landscape:bg-sidebar max-lg:landscape:transition-[clip-path] max-lg:landscape:duration-300 max-lg:landscape:ease-in-out"
+                :class="
+                    isOpen
+                        ? 'max-md:portrait:[clip-path:inset(0)] max-lg:landscape:[clip-path:inset(0)]'
+                        : 'pointer-events-none max-md:portrait:[clip-path:inset(0_0_0_100%)] max-lg:landscape:[clip-path:inset(0_0_0_100%)]'
+                "
                 :aria-hidden="!isOpen"
                 :inert="!isOpen"
             >
@@ -295,11 +303,11 @@ function levelCounters(state: GamePlayerBoardState): StatCounter[] {
                 </button>
 
                 <div class="h-full overflow-hidden rounded-lg bg-sidebar/70 shadow-sm">
-                    <div class="flex h-full min-w-0 flex-col gap-4 overflow-y-auto p-4">
+                    <div class="flex h-full min-w-0 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">
                         <article
                             v-for="entry in playersWithStats"
                             :key="entry.player.id"
-                            class="grid max-w-full min-w-0 shrink-0 rounded-lg border border-sidebar-border p-3"
+                            class="grid max-w-full min-w-0 shrink-0 grid-cols-1 rounded-lg border border-sidebar-border p-3"
                             :style="{ backgroundColor: playerBackgroundColor(entry.player) }"
                         >
                             <h3>
