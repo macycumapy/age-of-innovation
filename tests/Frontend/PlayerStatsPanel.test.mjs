@@ -19,7 +19,7 @@ test('collapsed sidebar shows an expansion icon at the bottom without an extra b
         descriptor.template.content.indexOf('</button>') + '</button>'.length,
     );
     assert.match(collapsedSidebar, /<span class="mt-auto shrink-0" title="Развернуть статистику игроков">/);
-    assert.match(collapsedSidebar, /<ChevronLeft class="size-6" aria-hidden="true"/);
+    assert.match(collapsedSidebar, /<ChevronLeft class="size-4 md:size-6" aria-hidden="true"/);
     assert.equal(collapsedSidebar.match(/<button\b/g).length, 1);
 });
 
@@ -29,7 +29,7 @@ test('history fills remaining panel height while retaining its previous minimum 
         'utf8',
     );
     const { descriptor: history } = parse(historySource);
-    assert.match(descriptor.template.content, /class="flex h-full min-w-0 flex-col gap-4 overflow-y-auto p-4"/);
+    assert.match(descriptor.template.content, /class="flex h-full min-w-0 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4"/);
     assert.match(descriptor.template.content, /class="grid max-w-full min-w-0 shrink-0 /);
     assert.match(history.template.content, /class="grid min-h-80 flex-1 shrink-0 basis-80 /);
     assert.match(history.template.content, /grid-rows-\[auto_minmax\(0,1fr\)\]/);

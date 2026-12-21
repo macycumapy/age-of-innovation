@@ -11,7 +11,6 @@ use App\Models\ChatMessage;
 use App\Models\Game;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 final class SendChatMessageAction

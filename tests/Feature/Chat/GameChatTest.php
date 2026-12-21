@@ -13,7 +13,6 @@ use App\Models\ChatMessage;
 use App\Models\Game;
 use App\Models\GamePlayer;
 use App\Models\User;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Broadcasting\BroadcastEvent;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;

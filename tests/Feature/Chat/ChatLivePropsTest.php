@@ -6,7 +6,6 @@ namespace Tests\Feature\Chat;
 
 use App\Models\ChatMessage;
 use App\Models\GamePlayer;
-use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;

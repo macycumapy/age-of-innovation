@@ -123,7 +123,7 @@ function resetListItemPosition(element: Element): void {
         <Head title="Игры" />
 
         <div
-            class="sticky top-0 z-20 flex flex-wrap items-start justify-between gap-4 md:rounded-xl bg-background/80 p-4 shadow-sm backdrop-blur-sm text-center md:text-left"
+            class="sticky top-0 z-20 flex flex-wrap items-start justify-between gap-4 bg-background/80 p-4 text-center shadow-sm backdrop-blur-sm md:rounded-xl md:text-left"
         >
             <div>
                 <h1 class="text-2xl font-semibold">Игры</h1>
@@ -133,7 +133,7 @@ function resetListItemPosition(element: Element): void {
             <CreateGameDialog />
         </div>
 
-        <section class="grid gap-3 rounded-xl shadow-sm px-4 md:px-0">
+        <section class="grid gap-3 rounded-xl px-4 shadow-sm md:px-0">
             <TransitionGroup
                 name="game-list"
                 tag="div"
