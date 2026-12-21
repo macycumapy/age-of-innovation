@@ -6,7 +6,7 @@ import Users from '@lucide/vue/dist/esm/icons/users.mjs';
 import PublicPanorama from '@/components/PublicPanorama.vue';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import { login, register } from '@/routes';
+import { login, register, rules } from '@/routes';
 import { index as gamesIndex } from '@/routes/games';
 import citiesArtwork from '../../images/landing/cities.webp';
 import innovationsArtwork from '../../images/landing/innovations.webp';
@@ -15,6 +15,8 @@ import resourcesArtwork from '../../images/landing/resources.webp';
 import roundGoalsArtwork from '../../images/landing/round-goals.webp';
 import starterKitArtwork from '../../images/landing/starter-kit.webp';
 import terrainAtlas from '../../images/terrain_atlas.webp';
+
+defineProps<{ canonicalUrl: string }>();
 
 const gameModes = [
     {
@@ -73,11 +75,13 @@ const mechanics = [
 
 <template>
     <PublicLayout>
-        <Head title="Age of Innovation">
+        <Head title="Age of Innovation — играть онлайн">
             <meta
+                head-key="description"
                 name="description"
-                content="Age of Innovation — самостоятельная настольная стратегия во вселенной Terra Mystica. Развивайте фракцию, стройте города и открывайте инновации онлайн."
+                content="Играйте в Age of Innovation («Век инноваций») в браузере с друзьями или ботами. Развивайте фракцию, основывайте города и открывайте инновации в мире Terra Mystica."
             />
+            <link head-key="canonical" rel="canonical" :href="canonicalUrl" />
         </Head>
 
         <PublicPanorama shade="gradient" class="border-b border-[#eacb91]/20">
@@ -91,8 +95,8 @@ const mechanics = [
                     Age of <span class="block text-[#edc780]">Innovation</span>
                 </h1>
                 <p class="mt-6 max-w-lg text-base leading-relaxed text-[#f4ecd9] sm:text-lg">
-                    Самостоятельная игра во вселенной культовой
-                    <strong class="whitespace-nowrap">Terra Mystica</strong>.
+                    «Век инноваций» — самостоятельная игра во вселенной
+                    <strong class="whitespace-nowrap">Terra Mystica</strong>. Играйте в браузере с друзьями или ботами.
                 </p>
                 <p class="mt-3 max-w-md text-base leading-relaxed text-[#f4ecd9] sm:text-lg">
                     Возглавьте фракцию и превратите первые мастерские в процветающие города. Меняйте ландшафт и делайте
@@ -105,6 +109,12 @@ const mechanics = [
                             <ArrowUpRight aria-hidden="true" class="size-4" />
                         </Link>
                     </Button>
+                    <Link
+                        :href="rules()"
+                        class="text-sm font-semibold text-[#edc780] underline underline-offset-4 color-transition hover:text-[#f9dda3]"
+                    >
+                        Правила игры
+                    </Link>
                 </div>
             </div>
         </PublicPanorama>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { home, login, register } from '@/routes';
+import { home, login, register, rules } from '@/routes';
 import { index as gamesIndex } from '@/routes/games';
 import logo from '../../images/logo.png';
 </script>
@@ -16,12 +16,15 @@ import logo from '../../images/logo.png';
                     <img :src="logo" alt="" width="390" height="512" class="h-8 w-auto shrink-0" />
                     Age of Innovation
                 </Link>
-                <nav aria-label="Аккаунт" class="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-sm">
+                <nav aria-label="Навигация" class="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-sm">
+                    <Link :href="rules()" class="whitespace-nowrap color-transition hover:text-[#edc780]">
+                        Правила игры
+                    </Link>
                     <Link
                         v-if="$page.props.auth.user"
                         :href="gamesIndex()"
                         class="color-transition hover:text-[#edc780]"
-                        >Мои игры</Link
+                        >Игры</Link
                     >
                     <template v-else>
                         <Link :href="login()" class="color-transition hover:text-[#edc780]">Войти</Link>

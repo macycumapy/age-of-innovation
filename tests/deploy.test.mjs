@@ -53,7 +53,7 @@ printf '%s' "$1" > deployed-build
             assert.equal(existsSync(marker), failure === 'none');
 
             if (failure === 'none') {
-                assert.equal(readFileSync(marker, 'utf8'), '.deploy/123/public/build');
+                assert.equal(readFileSync(marker, 'utf8'), '.deploy/123');
             }
         } finally {
             rmSync(directory, { recursive: true, force: true });
@@ -61,15 +61,21 @@ printf '%s' "$1" > deployed-build
     });
 }
 
-for (const failure of ['none', 'permissions', 'composer', 'migration']) {
+for (const failure of ['none', 'missing-ssr', 'permissions', 'composer', 'migration', 'ssr-service']) {
     test(`deployment repairs ownership before Composer and handles failures (${failure})`, () => {
         const directory = mkdtempSync(join(tmpdir(), 'deployment-'));
 
         try {
             mkdirSync(join(directory, 'vendor/bin'), { recursive: true });
-            mkdirSync(join(directory, '.deploy/build'), { recursive: true });
+            mkdirSync(join(directory, '.deploy/release/public/build'), { recursive: true });
+            mkdirSync(join(directory, '.deploy/release/bootstrap/ssr'), { recursive: true });
             copyFileSync(new URL('../deploy.sh', import.meta.url), join(directory, 'deploy.sh'));
-            writeFileSync(join(directory, '.deploy/build/manifest.json'), '{}');
+            writeFileSync(join(directory, '.deploy/release/public/build/manifest.json'), '{}');
+
+            if (failure !== 'missing-ssr') {
+                writeFileSync(join(directory, '.deploy/release/bootstrap/ssr/app.js'), 'export {};');
+            }
+
             writeFileSync(join(directory, 'vendor/bin/sail'), `#!/usr/bin/env bash
 set -eu
 test "$APP_SERVICE" = app
@@ -83,31 +89,55 @@ fi
 if [ "$DEPLOY_TEST_FAILURE" = migration ] && [[ "$*" == artisan\\ migrate* ]]; then
     exit 1
 fi
+if [ "$DEPLOY_TEST_FAILURE" = ssr-service ] && [[ "$*" == up*'--wait ssr' ]]; then
+    exit 1
+fi
 `, { mode: 0o755 });
-            const result = spawnSync('bash', ['deploy.sh', '.deploy/build'], {
+            const result = spawnSync('bash', ['deploy.sh', '.deploy/release'], {
                 cwd: directory,
                 env: { ...process.env, DEPLOY_TEST_FAILURE: failure },
             });
             assert.equal(result.status, failure === 'none' ? 0 : 1, result.stderr.toString());
+
+            if (failure === 'missing-ssr') {
+                assert.match(result.stderr.toString(), /SSR build is missing/);
+                assert.equal(existsSync(join(directory, 'commands.log')), false);
+
+                return;
+            }
+
             const commands = readFileSync(join(directory, 'commands.log'), 'utf8');
             const operations = commands.trimEnd().split('\n');
             assert.equal(operations[0], 'exec -T --user root app chown -R sail:sail vendor bootstrap/cache storage');
             assert.equal(commands.includes('composer install --no-dev --no-interaction'), failure !== 'permissions');
-            assert.equal(commands.includes('artisan down --retry=60'), ['none', 'migration'].includes(failure));
+            assert.equal(commands.includes('artisan down --retry=60'), ['none', 'migration', 'ssr-service'].includes(failure));
 
             if (failure === 'none' || failure === 'migration') {
                 assert.ok(commands.trimEnd().endsWith('artisan up'));
             }
 
-            assert.equal(existsSync(join(directory, 'public/build/manifest.json')), failure === 'none');
+            const installed = ['none', 'ssr-service'].includes(failure);
+            assert.equal(existsSync(join(directory, 'public/build/manifest.json')), installed);
+            assert.equal(existsSync(join(directory, 'bootstrap/ssr/app.js')), installed);
+            assert.equal(commands.includes('up -d --no-deps --force-recreate --wait ssr'), installed);
             assert.equal(commands.includes('restart app horizon reverb'), failure === 'none');
             assert.equal(commands.includes('up -d --no-deps --force-recreate mcp nginx'), failure === 'none');
-            assert.equal(existsSync(join(directory, '.deploy/build')), failure !== 'none');
+            assert.equal(existsSync(join(directory, '.deploy/release')), failure !== 'none');
         } finally {
             rmSync(directory, { recursive: true, force: true });
         }
     });
 }
+
+test('nginx refreshes the PHP container address through Docker DNS', () => {
+    const config = readFileSync(new URL('../docker/nginx/default.conf', import.meta.url), 'utf8');
+    const phpLocation = config.match(/location\s*=\s*\/index\.php\s*\{([^}]+)\}/)?.[1];
+
+    assert.ok(phpLocation);
+    assert.match(phpLocation, /resolver\s+127\.0\.0\.11\s+valid=\d+s;/);
+    assert.match(phpLocation, /set\s+\$php_backend\s+app:9000;/);
+    assert.match(phpLocation, /fastcgi_pass\s+\$php_backend;/);
+});
 
 test('Sail is available in production dependencies', () => {
     const composer = JSON.parse(readFileSync(new URL('../composer.json', import.meta.url), 'utf8'));

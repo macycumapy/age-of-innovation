@@ -16,7 +16,8 @@ test('CI uses project containers for dependencies, build and checks', () => {
     assert.match(commands, /docker pull/);
     assert.match(commands, /docker tag .* sail-8.5\/app:latest/);
     assert.match(commands, /docker compose run --rm --no-deps/);
-    assert.match(commands, /vendor\/bin\/sail exec -T -e VITE_APP_NAME="\$VITE_APP_NAME" app npm run build/);
+    assert.match(commands, /vendor\/bin\/sail exec -T --user sail -e VITE_APP_NAME="\$VITE_APP_NAME" app npm run build:ssr/);
+    assert.match(commands, /TEST_PUBLIC_SSR=1 app php artisan test/);
     assert.match(commands, /vendor\/bin\/sail artisan test --compact/);
     assert.match(commands, /DB_HOST=mysql/);
     assert.equal(job.steps.at(-1).if, 'always()');
@@ -107,6 +108,8 @@ test('deployment waits for successful tests and uses artifacts from the same run
     const artifact = deploy.steps.find(step => step.uses?.startsWith('actions/download-artifact@'));
     assert.equal(artifact.with.name, 'frontend-build');
     assert.equal(artifact.with['run-id'], undefined);
+    const upload = workflow.jobs['test-build'].steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
+    assert.deepEqual(upload.with.path.trim().split('\n'), ['public/build', 'bootstrap/ssr']);
     assert.equal(workflow.on.workflow_run, undefined);
     assert.equal(deploy.concurrency['cancel-in-progress'], false);
     assert.equal(workflow.concurrency['cancel-in-progress'], "${{ github.ref != 'refs/heads/main' }}");
@@ -142,5 +145,5 @@ test('deployment sends a multiline script using the SSH action script input', ()
 test('frontend build receives its display name independently of the CI application name', () => {
     const build = workflow.jobs['test-build'].steps.find(step => step.name === 'Build frontend and generate route types');
     assert.equal(build.env.VITE_APP_NAME, "${{ vars.VITE_APP_NAME || 'Age of Innovation' }}");
-    assert.match(build.run, /exec -T -e VITE_APP_NAME="\$VITE_APP_NAME" app npm run build/);
+    assert.match(build.run, /exec -T --user sail -e VITE_APP_NAME="\$VITE_APP_NAME" app npm run build:ssr/);
 });

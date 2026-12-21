@@ -55,9 +55,13 @@ use App\Http\Controllers\Game\TerraformingAdvancementController;
 use App\Http\Controllers\Game\TerraformWorkshopController;
 use App\Http\Controllers\Game\TownController;
 use App\Http\Controllers\Game\WorkshopController;
+use App\Http\Controllers\PublicSiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', [PublicSiteController::class, 'home'])->name('home');
+Route::get('/rules', [PublicSiteController::class, 'rules'])->name('rules');
+Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('robots');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {

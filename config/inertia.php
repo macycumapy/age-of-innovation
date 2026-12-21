@@ -18,10 +18,9 @@ return [
     */
 
     'ssr' => [
-        'enabled' => false,
-        'url' => 'http://127.0.0.1:13714',
-        // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
-
+        'enabled' => (bool) env('INERTIA_SSR_ENABLED', true),
+        'url' => env('INERTIA_SSR_URL', 'http://ssr:13714'),
+        'timeout' => env('INERTIA_SSR_TIMEOUT', 2),
     ],
 
     /*

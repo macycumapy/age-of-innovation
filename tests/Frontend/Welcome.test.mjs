@@ -20,7 +20,7 @@ test('the landing page presents the game logo, original title and Terra Mystica 
         publicLayout,
         /<header\b[^>]*>[\s\S]*?<Link\s+:href="home\(\)"[^>]*>\s*<img\b[^>]*:src="logo"[^>]*>\s*Age of Innovation\s*<\/Link>/,
     );
-    assert.match(template, /<Head title="Age of Innovation">/);
+    assert.match(template, /<Head title="«Век инноваций» — играть онлайн">/);
     assert.equal(
         heading
             ?.replace(/<[^>]+>/g, '')
@@ -31,8 +31,9 @@ test('the landing page presents the game logo, original title and Terra Mystica 
     assert.doesNotMatch(template, /\bfont-serif\b/);
     assert.match(
         template,
-        /<\/h1>\s*<p\b[^>]*>\s*Самостоятельная игра во вселенной культовой\s+<strong\b[^>]*>Terra Mystica<\/strong>\./,
+        /<\/h1>\s*<p\b[^>]*>\s*«Век инноваций» — самостоятельная игра во вселенной\s+<strong\b[^>]*>Terra Mystica<\/strong>\./,
     );
+    assert.match(template, /:href="rules\(\)"[^>]*>\s*Правила игры/);
 });
 
 test('the first screen uses the panorama while the atlas illustrates the map mechanics below', () => {
@@ -82,6 +83,13 @@ test('the footer provides a clickable feedback email address', () => {
     assert.match(footer, /class="[^"]*\bjustify-center\b[^"]*\btext-center\b/);
     assert.match(footer, /Предложения и замечания/);
     assert.match(footer, /<a\s+href="mailto:kopperphild@gmail\.com"[^>]*>\s*kopperphild@gmail\.com\s*<\/a>/);
+});
+
+test('the public header links to the rules for guests and signed-in players', () => {
+    const header = publicLayout.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1];
+
+    assert.ok(header);
+    assert.match(header, /<nav\b[^>]*>\s*<Link\s+:href="rules\(\)"[^>]*>\s*Правила игры\s*<\/Link>/);
 });
 
 test('the landing page and auth forms share a color transition that respects reduced motion', () => {

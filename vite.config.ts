@@ -7,7 +7,9 @@ import { bunny } from 'laravel-vite-plugin/fonts';
 import { withFilter } from 'rolldown/filter';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+    // The deployment ships a self-contained SSR bundle. Vite loads Vue through Node in development.
+    ssr: isSsrBuild ? { noExternal: true } : { external: ['vue'] },
     server: {
         watch: {
             ignored: ['**/storage/**'],
@@ -42,4 +44,4 @@ export default defineConfig({
             formVariants: true,
         }),
     ],
-});
+}));

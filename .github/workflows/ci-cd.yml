@@ -167,7 +167,7 @@ jobs:
           VITE_APP_NAME: ${{ vars.VITE_APP_NAME || 'Age of Innovation' }}
         run: |
           vendor/bin/sail npm ci --include=dev
-          vendor/bin/sail exec -T -e VITE_APP_NAME="$VITE_APP_NAME" app npm run build
+          vendor/bin/sail exec -T --user sail -e VITE_APP_NAME="$VITE_APP_NAME" app npm run build:ssr
 
       - name: Check frontend lint, formatting and types
         run: |
@@ -186,11 +186,18 @@ jobs:
       - name: Run PHP tests
         run: vendor/bin/sail artisan test --compact
 
+      - name: Verify server-rendered public pages
+        run: |
+          vendor/bin/sail up -d --no-deps --wait ssr
+          vendor/bin/sail exec -T -e TEST_PUBLIC_SSR=1 app php artisan test --compact --filter=test_public_page_is_rendered_in_initial_html
+
       - name: Upload frontend build
         uses: actions/upload-artifact@v6
         with:
           name: frontend-build
-          path: public/build
+          path: |
+            public/build
+            bootstrap/ssr
           if-no-files-found: error
           retention-days: 7
 
@@ -200,7 +207,7 @@ jobs:
 
       - name: Stop containers
         if: always()
-        run: docker compose down --volumes
+        run: docker compose --profile ssr down --volumes
 
   deploy:
     needs: test-build
@@ -215,7 +222,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: frontend-build
-          path: public/build
+          path: .
 
       - name: Copy frontend build to server
         uses: appleboy/scp-action@v0.1.7
@@ -223,7 +230,7 @@ jobs:
           host: ${{ vars.SSH_HOST }}
           username: ${{ vars.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: public/build
+          source: public/build,bootstrap/ssr
           target: ${{ vars.PROJECT_FOLDER }}/.deploy/${{ github.run_id }}
 
       - name: Run command on remote server
@@ -239,4 +246,4 @@ jobs:
             git fetch origin main
             git merge --ff-only "${{ github.sha }}"
             test "$(git rev-parse HEAD)" = "${{ github.sha }}"
-            bash ./deploy.sh ".deploy/${{ github.run_id }}/public/build"
+            bash ./deploy.sh ".deploy/${{ github.run_id }}"

@@ -8,12 +8,16 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Age of Innovation';
 
 createInertiaApp({
     live: echo({ pauseWhenHidden: false }),
     title: (title) => (title ? `${title} - ${appName}` : appName),
-    withApp: (_app, { page }) => {
+    withApp: (_app, { page, ssr }) => {
+        if (ssr) {
+            return;
+        }
+
         configureEcho({
             broadcaster: 'reverb',
             key: page.props.reverb.key,
@@ -26,6 +30,7 @@ createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'Welcome':
+            case name === 'Rules':
                 return null;
             case name === 'auth/Login':
             case name === 'auth/Register':
@@ -43,8 +48,7 @@ createInertiaApp({
     },
 });
 
-// This will set light / dark mode on page load...
-initializeTheme();
-
-// This will listen for flash toast data from the server...
-initializeFlashToast();
+if (typeof window !== 'undefined') {
+    initializeTheme();
+    initializeFlashToast();
+}

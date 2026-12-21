@@ -45,6 +45,22 @@ services:
                 condition: service_started
             mcp:
                 condition: service_healthy
+    ssr:
+        image: sail-8.5/app
+        profiles: ['ssr']
+        restart: unless-stopped
+        entrypoint: ['node']
+        command: ['bootstrap/ssr/app.js']
+        user: sail
+        volumes:
+            - '.:/var/www/html:ro'
+        networks:
+            - sail
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:13714/health']
+            interval: 2s
+            timeout: 2s
+            retries: 15
     mcp:
         image: sail-8.5/app
         restart: unless-stopped
