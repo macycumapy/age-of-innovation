@@ -79,7 +79,7 @@ const mechanics = [
             <meta
                 head-key="description"
                 name="description"
-                content="Играйте в Age of Innovation («Век инноваций») в браузере с друзьями или ботами. Развивайте фракцию, основывайте города и открывайте инновации в мире Terra Mystica."
+                content="Age of Innovation («Век инноваций») — настольная стратегия во вселенной Terra Mystica («Терра Мистика»). Играйте в браузере с друзьями или ботами."
             />
             <link head-key="canonical" rel="canonical" :href="canonicalUrl" />
         </Head>
@@ -96,7 +96,8 @@ const mechanics = [
                 </h1>
                 <p class="mt-6 max-w-lg text-base leading-relaxed text-[#f4ecd9] sm:text-lg">
                     «Век инноваций» — самостоятельная игра во вселенной
-                    <strong class="whitespace-nowrap">Terra Mystica</strong>. Играйте в браузере с друзьями или ботами.
+                    <strong class="whitespace-nowrap">Terra Mystica</strong> («Терра Мистика»). Играйте в браузере с
+                    друзьями или ботами.
                 </p>
                 <p class="mt-3 max-w-md text-base leading-relaxed text-[#f4ecd9] sm:text-lg">
                     Возглавьте фракцию и превратите первые мастерские в процветающие города. Меняйте ландшафт и делайте

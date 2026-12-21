@@ -20,7 +20,7 @@ test('the landing page presents the game logo, original title and Terra Mystica 
         publicLayout,
         /<header\b[^>]*>[\s\S]*?<Link\s+:href="home\(\)"[^>]*>\s*<img\b[^>]*:src="logo"[^>]*>\s*Age of Innovation\s*<\/Link>/,
     );
-    assert.match(template, /<Head title="«Век инноваций» — играть онлайн">/);
+    assert.match(template, /<Head title="Age of Innovation — играть онлайн">/);
     assert.equal(
         heading
             ?.replace(/<[^>]+>/g, '')
@@ -31,8 +31,9 @@ test('the landing page presents the game logo, original title and Terra Mystica 
     assert.doesNotMatch(template, /\bfont-serif\b/);
     assert.match(
         template,
-        /<\/h1>\s*<p\b[^>]*>\s*«Век инноваций» — самостоятельная игра во вселенной\s+<strong\b[^>]*>Terra Mystica<\/strong>\./,
+        /<\/h1>\s*<p\b[^>]*>\s*«Век инноваций» — самостоятельная игра во вселенной\s+<strong\b[^>]*>Terra Mystica<\/strong>\s*\(«Терра Мистика»\)\./,
     );
+    assert.match(template, /name="description"\s+content="[^"]*Terra Mystica \(«Терра Мистика»\)/);
     assert.match(template, /:href="rules\(\)"[^>]*>\s*Правила игры/);
 });
 
