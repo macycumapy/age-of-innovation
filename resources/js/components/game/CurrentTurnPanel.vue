@@ -175,7 +175,7 @@ function scrollToPageTop(event: MouseEvent): void {
 <template>
     <div
         v-if="game.data.status === 'active'"
-        class="sticky top-0 z-40 flex shrink-0 cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/80 bg-background/65 py-3 pr-24 pl-4 shadow-sm backdrop-blur sm:pl-24 md:-mx-4"
+        class="sticky top-0 z-40 flex shrink-0 cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/80 bg-background/65 py-3 pr-24 pl-4 shadow-sm backdrop-blur sm:pl-24 md:-mx-4 max-lg:landscape:bg-background max-lg:landscape:backdrop-blur-none"
         @click="scrollToPageTop"
     >
         <span
