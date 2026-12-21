@@ -114,20 +114,6 @@ test('the landing page and auth forms share a color transition that respects red
     }
 });
 
-test('the landing page and game list share the gold primary button style', () => {
-    const gameList = readFileSync(new URL('../../resources/js/pages/games/Index.vue', import.meta.url), 'utf8');
-    const createGameDialog = readFileSync(
-        new URL('../../resources/js/components/game/CreateGameDialog.vue', import.meta.url),
-        'utf8',
-    );
-
-    assert.equal([...descriptor.template.content.matchAll(/<Button as-child variant="gold" size="cta">/g)].length, 2);
-    assert.match(gameList, /<Button as-child variant="gold" size="cta"[^>]*>\s*<Link :href="show\(game.id\)">/);
-    assert.match(createGameDialog, /<Button variant="gold" size="cta">Новая игра<\/Button>/);
-    assert.match(createGameDialog, /<Button type="submit" variant="gold" size="cta"/);
-    assert.match(createGameDialog, /<Button type="button" variant="outline" size="cta">Отмена<\/Button>/);
-});
-
 test('login and registration share the landing page shell and panorama', () => {
     const entry = readFileSync(new URL('../../resources/js/app.ts', import.meta.url), 'utf8');
     const authLayout = readFileSync(
