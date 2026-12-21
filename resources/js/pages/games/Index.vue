@@ -133,7 +133,7 @@ function resetListItemPosition(element: Element): void {
             <CreateGameDialog />
         </div>
 
-        <section class="grid gap-3 rounded-xl p-4 shadow-sm">
+        <section class="grid gap-3 rounded-xl shadow-sm">
             <TransitionGroup
                 name="game-list"
                 tag="div"
