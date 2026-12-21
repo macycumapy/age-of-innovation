@@ -7,6 +7,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility color-transition {
+    @apply transition-colors duration-300 ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
 @theme inline {
     --font-sans:
         Instrument Sans, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',

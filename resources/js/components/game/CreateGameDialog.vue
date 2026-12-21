@@ -21,7 +21,7 @@ const isOpen = ref(false);
 <template>
     <Dialog v-model:open="isOpen">
         <DialogTrigger as-child>
-            <Button>Новая игра</Button>
+            <Button variant="gold">Новая игра</Button>
         </DialogTrigger>
         <DialogContent class="sm:max-w-lg">
             <Form
@@ -71,7 +71,7 @@ const isOpen = ref(false);
                     <DialogClose as-child>
                         <Button type="button" variant="outline">Отмена</Button>
                     </DialogClose>
-                    <Button type="submit" :disabled="processing">
+                    <Button type="submit" variant="gold" :disabled="processing">
                         {{ processing ? 'Создание…' : 'Создать игру' }}
                     </Button>
                 </DialogFooter>

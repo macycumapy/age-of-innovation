@@ -290,7 +290,14 @@ function mountChat(overrides = {}, options = {}) {
         }
 
         if (name === '@inertiajs/vue3') {
-            return { usePage: () => ({ props: { auth: { canAccessAdmin: false } } }), Link: () => Vue.h('a') };
+            return {
+                usePage: () => ({ props: { auth: { canAccessAdmin: false } } }),
+                Link: ({ href }, { slots }) => Vue.h('a', { href: href.url }, slots.default?.()),
+            };
+        }
+
+        if (name === '@/routes') {
+            return { home: () => ({ url: '/', method: 'get' }) };
         }
 
         if (name === '@/routes/admin' || name === '@/routes/games') {
@@ -301,7 +308,11 @@ function mountChat(overrides = {}, options = {}) {
             return { default: () => Vue.h('button', { 'aria-label': 'На весь экран' }), __esModule: true };
         }
 
-        if (/^@\/components\/(AppLogo|NavFooter|NavMain|NavUser)\.vue$/.test(name)) {
+        if (name === '@/components/AppLogo.vue') {
+            return { default: () => Vue.h('span', 'Age of Innovation'), __esModule: true };
+        }
+
+        if (/^@\/components\/(NavFooter|NavMain|NavUser)\.vue$/.test(name)) {
             return { default: () => Vue.h('div'), __esModule: true };
         }
 
@@ -1033,6 +1044,14 @@ test('resizing and unmounting release pointer capture and remove the resize list
     assert.equal(handle.hasPointerCapture(1), false);
     handle.props.onPointerdown(pointerEvent(handle));
     assert.equal(handle.hasPointerCapture(1), true);
+});
+
+test('the sidebar logo and game name link to the landing page', (t) => {
+    const chat = mountChat({}, { sidebar: true });
+    t.after(chat.unmount);
+
+    const brand = chat.find((entry) => entry.tag === 'a' && chat.text(entry) === 'Age of Innovation');
+    assert.equal(brand.props.href, '/');
 });
 
 test('sidebar chat button toggles the current game chat while preserving its draft and position', async (t) => {

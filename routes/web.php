@@ -57,7 +57,7 @@ use App\Http\Controllers\Game\TownController;
 use App\Http\Controllers\Game\WorkshopController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/games')->name('home');
+Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {

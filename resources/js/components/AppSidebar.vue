@@ -21,6 +21,7 @@ import {
     SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { home } from '@/routes';
 import { index as adminIndex } from '@/routes/admin';
 import { index as gamesIndex } from '@/routes/games';
 import type { NavItem } from '@/types';
@@ -50,7 +51,7 @@ const footerNavItems: NavItem[] = [];
             <SidebarMenu>
                 <SidebarMenuItem class="flex items-center gap-1">
                     <SidebarMenuButton size="lg" class="flex-1 group-data-[collapsible=icon]:hidden" as-child>
-                        <Link :href="gamesIndex()">
+                        <Link :href="home()">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
