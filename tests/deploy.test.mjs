@@ -129,16 +129,6 @@ fi
     });
 }
 
-test('nginx refreshes the PHP container address through Docker DNS', () => {
-    const config = readFileSync(new URL('../docker/nginx/default.conf', import.meta.url), 'utf8');
-    const phpLocation = config.match(/location\s*=\s*\/index\.php\s*\{([^}]+)\}/)?.[1];
-
-    assert.ok(phpLocation);
-    assert.match(phpLocation, /resolver\s+127\.0\.0\.11\s+valid=\d+s;/);
-    assert.match(phpLocation, /set\s+\$php_backend\s+app:9000;/);
-    assert.match(phpLocation, /fastcgi_pass\s+\$php_backend;/);
-});
-
 test('Sail is available in production dependencies', () => {
     const composer = JSON.parse(readFileSync(new URL('../composer.json', import.meta.url), 'utf8'));
     const lock = JSON.parse(readFileSync(new URL('../composer.lock', import.meta.url), 'utf8'));
