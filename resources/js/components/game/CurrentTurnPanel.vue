@@ -175,7 +175,7 @@ function scrollToPageTop(event: MouseEvent): void {
 <template>
     <div
         v-if="game.data.status === 'active'"
-        class="sticky top-0 z-40 flex shrink-0 cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/80 bg-background/65 py-3 pr-24 pl-4 shadow-sm backdrop-blur sm:pl-24 md:-mx-4"
+        class="sticky top-0 z-40 flex shrink-0 cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/80 bg-background/65 py-3 pr-24 pl-4 shadow-sm backdrop-blur sm:pl-24 md:-mx-4 max-lg:landscape:gap-x-2 max-lg:landscape:gap-y-1 max-lg:landscape:py-1 max-lg:landscape:pr-2 max-lg:landscape:pl-12"
         @click="scrollToPageTop"
     >
         <span
@@ -200,7 +200,7 @@ function scrollToPageTop(event: MouseEvent): void {
         </span>
 
         <CurrentTurnTimer
-            class="absolute top-1/2 right-4 -translate-y-1/2"
+            class="absolute top-1/2 right-4 -translate-y-1/2 max-lg:landscape:static max-lg:landscape:order-last max-lg:landscape:translate-y-0 max-lg:landscape:text-xs"
             :started-at="game.data.currentTurnStartedAt"
         />
 
@@ -232,7 +232,7 @@ function scrollToPageTop(event: MouseEvent): void {
                         game.data.pendingInteraction?.type === 'choose_terraforming_books' ||
                         game.data.pendingInteraction?.type === 'choose_palace_books'))
             "
-            class="truncate text-sm font-medium"
+            class="truncate text-sm font-medium max-lg:landscape:text-xs"
             role="status"
             aria-live="polite"
         >
