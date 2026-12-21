@@ -33,7 +33,14 @@ function message(id, overrides = {}) {
     };
 }
 
-function harness({ useHttpOverride, echoOverride, onMessageReceived, initialChat, liveChannel = 'games.1' } = {}) {
+function harness({
+    useHttpOverride,
+    echoOverride,
+    cryptoOverride = globalThis.crypto,
+    onMessageReceived,
+    initialChat,
+    liveChannel = 'games.1',
+} = {}) {
     const requests = [];
     const mounted = [];
     const unmounted = [];
@@ -161,7 +168,7 @@ function harness({ useHttpOverride, echoOverride, onMessageReceived, initialChat
         }
     };
     const module = { exports: {} };
-    new Function('require', 'module', 'exports', outputText)(load, module, module.exports);
+    new Function('require', 'module', 'exports', 'crypto', outputText)(load, module, module.exports, cryptoOverride);
     const chat = module.exports.useGameChat(1, onMessageReceived);
 
     return {
@@ -427,12 +434,15 @@ test('real Inertia validation errors keep the unsent text', async (t) => {
     assert.equal(chat.messages.value.length, 0);
 });
 
-test('network retry retains both draft and UUID; HTTP and websocket results merge once', async () => {
-    const { chat, requests, receive } = harness();
+test('without randomUUID, sends use a UUIDv4, retries reuse it, and HTTP and websocket results merge once', async () => {
+    const { chat, requests, receive } = harness({
+        cryptoOverride: { getRandomValues: (bytes) => globalThis.crypto.getRandomValues(bytes) },
+    });
     chat.form.body = 'Привет';
     requests[0].replies.push(new Error('Disconnected'));
     await chat.send();
     const firstId = requests[0].calls[0].clientId;
+    assert.match(firstId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     assert.equal(chat.form.body, 'Привет');
     assert.match(chat.sendError.value, /Повторите отправку/);
     receive(message(10, { body: 'Привет', clientMessageId: firstId }));

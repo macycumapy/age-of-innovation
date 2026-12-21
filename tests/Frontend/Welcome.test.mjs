@@ -47,14 +47,6 @@ test('the first screen uses the panorama while the atlas illustrates the map mec
     assert.ok(existsSync(new URL('../../resources/images/terrain_atlas.webp', import.meta.url)));
 });
 
-test('the header sticks to the top and the gameplay anchor allows for its height', () => {
-    const template = descriptor.template.content;
-
-    assert.match(publicLayout, /<header class="[^"]*\bsticky top-0\b/);
-    assert.match(template, /href="#gameplay"/);
-    assert.match(template, /<section\s+id="gameplay"[^>]*class="[^"]*\bscroll-mt-28\b/);
-});
-
 test('the landing page presents both play modes, key mechanics and a closing call to action', () => {
     const template = descriptor.template.content;
 

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import ArrowDown from '@lucide/vue/dist/esm/icons/arrow-down.mjs';
 import ArrowUpRight from '@lucide/vue/dist/esm/icons/arrow-up-right.mjs';
 import Bot from '@lucide/vue/dist/esm/icons/bot.mjs';
 import Users from '@lucide/vue/dist/esm/icons/users.mjs';
@@ -106,12 +105,6 @@ const mechanics = [
                             <ArrowUpRight aria-hidden="true" class="size-4" />
                         </Link>
                     </Button>
-                    <a
-                        href="#gameplay"
-                        class="inline-flex items-center gap-2 text-sm color-transition hover:text-[#edc780]"
-                    >
-                        Как играть <ArrowDown aria-hidden="true" class="size-4" />
-                    </a>
                 </div>
             </div>
         </PublicPanorama>
