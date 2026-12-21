@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { home, login, register, rules } from '@/routes';
+import { home, login, rules } from '@/routes';
 import { index as gamesIndex } from '@/routes/games';
 import logo from '../../images/logo.png';
 </script>
@@ -26,10 +26,7 @@ import logo from '../../images/logo.png';
                         class="color-transition hover:text-[#edc780]"
                         >Игры</Link
                     >
-                    <template v-else>
-                        <Link :href="login()" class="color-transition hover:text-[#edc780]">Войти</Link>
-                        <Link :href="register()" class="color-transition hover:text-[#edc780]">Регистрация</Link>
-                    </template>
+                    <Link v-else :href="login()" class="color-transition hover:text-[#edc780]">Войти</Link>
                 </nav>
             </div>
         </header>

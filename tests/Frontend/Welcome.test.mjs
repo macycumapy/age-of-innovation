@@ -86,11 +86,13 @@ test('the footer provides a clickable feedback email address', () => {
     assert.match(footer, /<a\s+href="mailto:kopperphild@gmail\.com"[^>]*>\s*kopperphild@gmail\.com\s*<\/a>/);
 });
 
-test('the public header links to the rules for guests and signed-in players', () => {
+test('the public header links to the rules and lets guests sign in', () => {
     const header = publicLayout.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1];
 
     assert.ok(header);
     assert.match(header, /<nav\b[^>]*>\s*<Link\s+:href="rules\(\)"[^>]*>\s*Правила игры\s*<\/Link>/);
+    assert.match(header, /<Link\s+v-else\s+:href="login\(\)"[^>]*>\s*Войти\s*<\/Link>/);
+    assert.doesNotMatch(header, /:href="register\(\)"/);
 });
 
 test('the landing page and auth forms share a color transition that respects reduced motion', () => {
