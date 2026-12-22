@@ -76,7 +76,8 @@ return new class () extends PulseMigration {
         $driver = $this->driver();
 
         match ($driver) {
-            'mariadb', 'mysql' => $table->char('key_hash', 16)->charset('binary')->virtualAs('unhex(md5(`key`))'),
+            'mariadb' => $table->char('key_hash', 16)->charset('binary')->virtualAs('unhex(md5(`key`))'),
+            'mysql' => $table->char('key_hash', 32)->charset('binary')->virtualAs('unhex(sha2(`key`, 256))'),
             'pgsql' => $table->uuid('key_hash')->storedAs('md5("key")::uuid'),
             'sqlite' => $table->string('key_hash'),
             default => throw new LogicException("Unsupported Pulse database driver [{$driver}]."),
