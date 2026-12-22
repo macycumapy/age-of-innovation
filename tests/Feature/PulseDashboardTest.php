@@ -13,6 +13,18 @@ class PulseDashboardTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_pulse_can_store_values_entries_and_aggregates(): void
+    {
+        Pulse::startRecording();
+        Pulse::set('test_value', 'test-key', 'test value');
+        Pulse::record('test_metric', 'test-key', 9)->max();
+
+        $this->assertSame(2, Pulse::ingest());
+        $this->assertDatabaseHas('pulse_values', ['type' => 'test_value', 'key' => 'test-key', 'value' => 'test value']);
+        $this->assertDatabaseHas('pulse_entries', ['type' => 'test_metric', 'key' => 'test-key', 'value' => 9]);
+        $this->assertDatabaseHas('pulse_aggregates', ['type' => 'test_metric', 'key' => 'test-key', 'aggregate' => 'max', 'value' => 9]);
+    }
+
     public function test_server_card_renders_a_cached_snapshot_when_refreshed(): void
     {
         $this->freezeTime();
