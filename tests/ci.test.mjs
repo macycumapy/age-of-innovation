@@ -23,6 +23,12 @@ test('CI uses project containers for dependencies, build and checks', () => {
     assert.equal(job.steps.at(-1).if, 'always()');
 });
 
+test('CI and local database tests use the same pinned MySQL image', () => {
+    const { services } = require('js-yaml').load(readFileSync(new URL('../docker-compose.yml', import.meta.url), 'utf8'));
+    assert.match(services.mysql.image, /^mysql:\d+\.\d+\.\d+(?:\.\d+)?$/);
+    assert.equal(services.mysql_test.image, services.mysql.image);
+});
+
 test('CD reads connection settings from repository variables', () => {
     const source = readFileSync(new URL('../.github/workflows/ci-cd.yml', import.meta.url), 'utf8');
     const cd = require('js-yaml').load(source);
