@@ -32,6 +32,7 @@ final class McpWaitLoadTest extends TestCase
         $this->directory = sys_get_temp_dir().'/mcp-wait-load-'.bin2hex(random_bytes(6));
         $this->socket = $this->directory.'/fpm.sock';
         $files->ensureDirectoryExists($this->directory.'/storage/logs');
+        $files->ensureDirectoryExists($this->directory.'/storage/framework/views');
         $database = $this->directory.'/database.sqlite';
         $files->put($database, '');
         $process = null;

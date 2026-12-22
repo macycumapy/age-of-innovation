@@ -49,6 +49,9 @@ class HandleInertiaRequests extends Middleware
             'horizonUrl' => fn (): ?string => $request->user()?->can('access-admin')
                 ? route('horizon.index')
                 : null,
+            'pulseUrl' => fn (): ?string => $request->user()?->can('viewPulse')
+                ? route('pulse')
+                : null,
         ];
     }
 }

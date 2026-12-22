@@ -18,6 +18,7 @@ class AdminAccessTest extends TestCase
         $this->get(route('admin.settings.edit'))->assertRedirect(route('login'));
         $this->get(route('admin.users.index'))->assertRedirect(route('login'));
         $this->get(route('admin.index'))->assertRedirect(route('login'));
+        $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('pulseUrl', null)->etc());
     }
 
     public function test_configured_user_can_access_admin(): void
@@ -31,6 +32,7 @@ class AdminAccessTest extends TestCase
                 ->component('admin/Settings')
                 ->missing('users')
                 ->where('horizonUrl', route('horizon.index'))
+                ->where('pulseUrl', route('pulse'))
                 ->where('auth.canAccessAdmin', true));
     }
 
@@ -45,6 +47,7 @@ class AdminAccessTest extends TestCase
         $this->get(route('admin.index'))->assertForbidden();
         $this->get(route('games.index'))->assertInertia(fn (Assert $page) => $page
             ->where('horizonUrl', null)
+            ->where('pulseUrl', null)
             ->where('auth.canAccessAdmin', false));
     }
 
@@ -131,6 +134,27 @@ class AdminAccessTest extends TestCase
             config(['auth.admin_user_id' => null]);
             $this->get(route('horizon.index'))->assertForbidden();
             config(['auth.admin_user_id' => (string) $admin->id]);
+            $this->app['auth']->forgetGuards();
+        }
+    }
+
+    public function test_only_admin_can_access_pulse_including_local_environment(): void
+    {
+        $admin = User::factory()->create();
+        $user = User::factory()->create();
+        config(['auth.admin_user_id' => (string) $admin->id]);
+
+        foreach (['local', 'production'] as $environment) {
+            $this->app->instance('env', $environment);
+
+            $this->get(route('pulse'))->assertForbidden();
+            $this->actingAs($user)->get(route('pulse'))->assertForbidden();
+            $this->actingAs($admin)->get(route('pulse'))
+                ->assertOk()
+                ->assertSee('Laravel Pulse')
+                ->assertSeeLivewire('reverb.connections')
+                ->assertSeeLivewire('reverb.messages');
+
             $this->app['auth']->forgetGuards();
         }
     }

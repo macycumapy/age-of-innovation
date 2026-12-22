@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Reverb\Pulse\Recorders\ReverbConnections;
+use Laravel\Reverb\Pulse\Recorders\ReverbMessages;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        config()->set([
+            'pulse.recorders.'.ReverbConnections::class => ['sample_rate' => 1],
+            'pulse.recorders.'.ReverbMessages::class => ['sample_rate' => 1],
+        ]);
+
         $this->app->bind(GameChangeSignal::class, RedisGameChangeSignal::class);
         $this->app->bind(GameWaitObserver::class, GameWaitMetrics::class);
     }
@@ -50,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
             fn (User $user): bool =>
             (string) $user->id === (string) config('auth.admin_user_id')
         );
+        Gate::define('viewPulse', fn (User $user): bool => $user->can('access-admin'));
 
         Game::observe(GameObserver::class);
         GamePlayer::observe(GamePlayerObserver::class);

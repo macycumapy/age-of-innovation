@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import Activity from '@lucide/vue/dist/esm/icons/activity.mjs';
 import Gamepad2 from '@lucide/vue/dist/esm/icons/gamepad-2.mjs';
+import Gauge from '@lucide/vue/dist/esm/icons/gauge.mjs';
 import Shield from '@lucide/vue/dist/esm/icons/shield.mjs';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -39,6 +40,9 @@ const mainNavItems = computed<NavItem[]>(() => [
     ...(page.props.auth.canAccessAdmin ? [{ title: 'Админка', href: adminIndex(), icon: Shield }] : []),
     ...(page.props.auth.canAccessAdmin && page.props.horizonUrl
         ? [{ title: 'Horizon', href: page.props.horizonUrl, icon: Activity, external: true }]
+        : []),
+    ...(page.props.auth.canAccessAdmin && page.props.pulseUrl
+        ? [{ title: 'Pulse', href: page.props.pulseUrl, icon: Gauge, external: true }]
         : []),
 ]);
 

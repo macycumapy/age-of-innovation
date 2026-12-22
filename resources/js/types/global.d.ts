@@ -26,6 +26,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             horizonUrl: string | null;
+            pulseUrl: string | null;
             [key: string]: unknown;
         };
     }

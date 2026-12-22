@@ -121,7 +121,15 @@ fi
             assert.equal(existsSync(join(directory, 'bootstrap/ssr/app.js')), installed);
             assert.equal(commands.includes('up -d --no-deps --force-recreate --wait ssr'), installed);
             assert.equal(commands.includes('restart app horizon reverb'), failure === 'none');
-            assert.equal(commands.includes('up -d --no-deps --force-recreate mcp nginx'), failure === 'none');
+
+            const pulseStartup = operations.indexOf('up -d --no-deps --force-recreate mcp nginx pulse');
+            assert.equal(pulseStartup !== -1, failure === 'none');
+
+            if (failure === 'none') {
+                const migration = operations.indexOf('artisan migrate --seed --force --no-interaction');
+                assert.ok(migration !== -1 && migration < pulseStartup);
+            }
+
             assert.equal(existsSync(join(directory, '.deploy/release')), failure !== 'none');
         } finally {
             rmSync(directory, { recursive: true, force: true });
