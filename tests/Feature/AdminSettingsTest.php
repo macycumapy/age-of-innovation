@@ -34,11 +34,13 @@ class AdminSettingsTest extends TestCase
 
         $this->assertFalse(Setting::query()->where('key', SettingKey::BotsEnabled->value)->firstOrFail()->value);
         $this->assertSame(['fast', 'balanced'], Setting::query()->where('key', SettingKey::BotDifficulties->value)->firstOrFail()->value);
+        $this->assertFalse(Setting::query()->where('key', SettingKey::EmailVerificationEnabled->value)->firstOrFail()->value);
 
         $this->actingAs($admin)->get(route('admin.settings.edit'))->assertInertia(fn (Assert $page) => $page
             ->component('admin/Settings')
             ->where('settings.bots.enabled', false)
             ->where('settings.bots.available_difficulties', ['fast', 'balanced'])
+            ->where('settings.auth.email_verification_enabled', false)
             ->has('difficultyOptions', 3));
     }
 
@@ -74,7 +76,7 @@ class AdminSettingsTest extends TestCase
         $this->expectsDatabaseQueryCount(1);
 
         $this->app->make(UpdateSettingsAction::class)->execute(
-            new SettingsData(true, [GameBotDifficulty::Strong]),
+            new SettingsData(true, [GameBotDifficulty::Strong], false),
         );
     }
 
@@ -107,13 +109,14 @@ class AdminSettingsTest extends TestCase
     public function test_guest_and_other_user_cannot_change_settings(): void
     {
         $this->admin();
-        $values = ['bots_enabled' => true, 'bot_difficulties' => ['strong']];
+        $values = ['bots_enabled' => true, 'bot_difficulties' => ['strong'], 'email_verification_enabled' => true];
 
         $this->put(route('admin.settings.update'), $values)->assertRedirect(route('login'));
         $this->actingAs(User::factory()->create())->put(route('admin.settings.update'), $values)->assertForbidden();
 
         $this->assertFalse(Setting::query()->where('key', SettingKey::BotsEnabled->value)->firstOrFail()->value);
         $this->assertSame(['fast', 'balanced'], Setting::query()->where('key', SettingKey::BotDifficulties->value)->firstOrFail()->value);
+        $this->assertFalse(Setting::query()->where('key', SettingKey::EmailVerificationEnabled->value)->firstOrFail()->value);
     }
 
     /** @param array<string, mixed> $values */
@@ -139,6 +142,10 @@ class AdminSettingsTest extends TestCase
             'unknown difficulty' => [['bots_enabled' => true, 'bot_difficulties' => ['impossible']], 'bot_difficulties.0'],
             'duplicate difficulties' => [['bots_enabled' => true, 'bot_difficulties' => ['fast', 'fast']], 'bot_difficulties.0'],
             'object instead of list' => [['bots_enabled' => true, 'bot_difficulties' => ['key' => 'fast']], 'bot_difficulties'],
+            'invalid email verification setting' => [
+                ['bots_enabled' => true, 'bot_difficulties' => ['fast'], 'email_verification_enabled' => 'invalid'],
+                'email_verification_enabled',
+            ],
         ];
     }
 
@@ -148,14 +155,17 @@ class AdminSettingsTest extends TestCase
         $this->seed(SettingSeeder::class);
 
         $this->assertTrue(Setting::query()->where('key', SettingKey::BotsEnabled->value)->firstOrFail()->value);
-        $this->assertSame(2, Setting::query()->count());
+        $this->assertSame(count(SettingKey::cases()), Setting::query()->count());
     }
 
     public function test_missing_settings_have_safe_defaults(): void
     {
         Setting::query()->delete();
 
-        $this->assertSame(['bots' => ['enabled' => false, 'available_difficulties' => ['fast', 'balanced']]], $this->app->make(SettingsService::class)->get()->toArray());
+        $this->assertSame([
+            'bots' => ['enabled' => false, 'available_difficulties' => ['fast', 'balanced']],
+            'auth' => ['email_verification_enabled' => false],
+        ], $this->app->make(SettingsService::class)->get()->toArray());
     }
 
     public function test_settings_list_is_cached_between_builder_instances(): void
@@ -196,6 +206,7 @@ class AdminSettingsTest extends TestCase
         $this->assertSame([
             SettingKey::BotsEnabled->value => false,
             SettingKey::BotDifficulties->value => ['fast', 'balanced'],
+            SettingKey::EmailVerificationEnabled->value => false,
         ], Setting::query()->allCached());
     }
 
@@ -203,9 +214,32 @@ class AdminSettingsTest extends TestCase
     {
         $settings = Setting::query()->where('key', SettingKey::BotsEnabled->value)->allCached();
 
-        $this->assertCount(2, $settings);
+        $this->assertCount(count(SettingKey::cases()), $settings);
         $this->assertSame(['fast', 'balanced'], $settings[SettingKey::BotDifficulties->value]);
         $this->assertSame($settings, Setting::query()->allCached());
+    }
+
+    public function test_admin_can_toggle_email_verification_with_immediate_effect(): void
+    {
+        $admin = $this->admin();
+        $admin->forceFill(['email_verified_at' => null])->save();
+        $this->actingAs($admin)->get(route('games.index'))->assertOk();
+
+        $values = ['bots_enabled' => false, 'bot_difficulties' => ['fast', 'balanced']];
+        $this->put(route('admin.settings.update'), $values + ['email_verification_enabled' => true])
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('games.index'))->assertRedirect(route('verification.notice'));
+        $this->get(route('verification.notice'))->assertOk();
+        $this->get(route('admin.settings.edit'))->assertInertia(fn (Assert $page) => $page
+            ->where('settings.auth.email_verification_enabled', true));
+        $this->assertFalse($admin->fresh()->hasVerifiedEmail());
+
+        $this->put(route('admin.settings.update'), $values + ['email_verification_enabled' => false])
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('games.index'))->assertOk();
+        $this->get(route('verification.notice'))->assertNotFound();
     }
 
     private function admin(): User

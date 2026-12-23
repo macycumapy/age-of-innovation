@@ -6,6 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Domain\Game\Enums\GameBotDifficulty;
 use App\Domain\Settings\Data\SettingsData;
+use App\Domain\Settings\Services\SettingsService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,6 +31,7 @@ final class UpdateAdminSettingsRequest extends FormRequest
             'bots_enabled' => ['required', 'boolean'],
             'bot_difficulties' => ['present', 'array', 'list', 'max:3', Rule::when($this->boolean('bots_enabled'), ['min:1'])],
             'bot_difficulties.*' => ['required', 'string', 'distinct', Rule::enum(GameBotDifficulty::class)],
+            'email_verification_enabled' => ['sometimes', 'required', 'boolean'],
         ];
     }
 
@@ -41,6 +43,9 @@ final class UpdateAdminSettingsRequest extends FormRequest
                 fn (string $difficulty): GameBotDifficulty => GameBotDifficulty::from($difficulty),
                 $this->validated('bot_difficulties'),
             )),
+            emailVerificationEnabled: $this->has('email_verification_enabled')
+                ? $this->boolean('email_verification_enabled')
+                : app(SettingsService::class)->get()->emailVerificationEnabled,
         );
     }
 }

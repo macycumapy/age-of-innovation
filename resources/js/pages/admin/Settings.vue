@@ -16,6 +16,7 @@ const props = defineProps<{
 }>();
 
 const form = useForm({
+    email_verification_enabled: props.settings.auth.email_verification_enabled,
     bots_enabled: props.settings.bots.enabled,
     bot_difficulties: [...props.settings.bots.available_difficulties],
 });
@@ -24,6 +25,7 @@ watch(
     () => props.settings,
     (settings) => {
         form.defaults({
+            email_verification_enabled: settings.auth.email_verification_enabled,
             bots_enabled: settings.bots.enabled,
             bot_difficulties: [...settings.bots.available_difficulties],
         });
@@ -64,6 +66,17 @@ defineOptions({
             </CardHeader>
             <CardContent>
                 <form class="grid gap-6" @submit.prevent="save">
+                    <div class="grid gap-2">
+                        <label for="email-verification-enabled" class="flex items-center gap-3 text-sm font-medium">
+                            <Checkbox
+                                id="email-verification-enabled"
+                                v-model="form.email_verification_enabled"
+                                :disabled="form.processing"
+                            />
+                            Требовать подтверждение электронной почты
+                        </label>
+                        <InputError :message="form.errors.email_verification_enabled" />
+                    </div>
                     <div class="grid gap-2">
                         <label for="bots-enabled" class="flex items-center gap-3 text-sm font-medium">
                             <Checkbox id="bots-enabled" v-model="form.bots_enabled" :disabled="form.processing" />

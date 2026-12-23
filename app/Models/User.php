@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Fortify\Notifications\QueuedResetPassword;
 use App\Domain\Fortify\Notifications\QueuedVerifyEmail;
+use App\Domain\Settings\Services\SettingsService;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -53,7 +54,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify(new QueuedVerifyEmail());
+        if (app(SettingsService::class)->get()->emailVerificationEnabled) {
+            $this->notify(new QueuedVerifyEmail());
+        }
     }
 
     /** @return HasMany<GamePlayer, $this> */

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Auth;
 
 use App\Domain\Fortify\Notifications\QueuedVerifyEmail;
+use App\Domain\Settings\Enums\SettingKey;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\SendQueuedNotifications;
@@ -33,6 +35,7 @@ class RegistrationTest extends TestCase
 
     public function test_registration_queues_verification_and_requires_it_before_playing(): void
     {
+        Setting::factory()->create(['key' => SettingKey::EmailVerificationEnabled->value, 'value' => true]);
         Queue::fake();
 
         $response = $this->post(route('register.store'), [
@@ -59,6 +62,32 @@ class RegistrationTest extends TestCase
         $this->get(route('verification.notice'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('auth/VerifyEmail')
             ->where('auth.user.email', 'test@example.com'));
+    }
+
+    public function test_registration_allows_access_without_email_verification_by_default(): void
+    {
+        Queue::fake();
+
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect(route('games.index', absolute: false));
+
+        $this->assertAuthenticated();
+        Queue::assertNotPushed(SendQueuedNotifications::class);
+
+        $this->get(route('games.index'))->assertOk();
+        $this->get(route('appearance.edit'))->assertOk();
+        $this->get(route('profile.edit'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('mustVerifyEmail', false));
+        $this->get(route('verification.notice'))->assertNotFound();
+        $this->post(route('verification.send'))->assertNotFound();
+        $this->post(route('logout'));
+        $this->get(route('password.request'))->assertOk();
+
+        $this->assertFalse((new QueuedVerifyEmail())->shouldSend());
     }
 
     public function test_password_must_be_at_least_eight_characters(): void

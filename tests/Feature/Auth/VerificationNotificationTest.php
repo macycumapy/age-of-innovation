@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Auth;
 
 use App\Domain\Fortify\Notifications\QueuedVerifyEmail;
+use App\Domain\Settings\Enums\SettingKey;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Queue;
-use Laravel\Fortify\Features;
 use Tests\TestCase;
 
 class VerificationNotificationTest extends TestCase
@@ -20,7 +21,7 @@ class VerificationNotificationTest extends TestCase
     {
         parent::setUp();
 
-        $this->skipUnlessFortifyHas(Features::emailVerification());
+        Setting::factory()->create(['key' => SettingKey::EmailVerificationEnabled->value, 'value' => true]);
     }
 
     public function test_sends_verification_notification(): void

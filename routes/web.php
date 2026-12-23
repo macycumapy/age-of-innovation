@@ -63,15 +63,15 @@ Route::get('/rules', [PublicSiteController::class, 'rules'])->name('rules');
 Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('robots');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
-        Route::redirect('/', '/admin/settings')->name('index');
-        Route::get('/settings', AdminController::class)->name('settings.edit');
-        Route::get('/users', AdminUserController::class)->name('users.index');
-        Route::put('/users/{user}/password', AdminUserPasswordController::class)->name('users.password.update');
-        Route::put('/settings', AdminSettingsController::class)->name('settings.update');
-    });
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:access-admin'])->group(function () {
+    Route::redirect('/', '/admin/settings')->name('index');
+    Route::get('/settings', AdminController::class)->name('settings.edit');
+    Route::put('/settings', AdminSettingsController::class)->name('settings.update');
+    Route::get('/users', AdminUserController::class)->middleware('verified')->name('users.index');
+    Route::put('/users/{user}/password', AdminUserPasswordController::class)->middleware('verified')->name('users.password.update');
+});
 
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('games', GameController::class)->only(['index', 'store', 'show']);
     Route::prefix('games/{game}')->name('games.')->group(function () {
         Route::prefix('chat/messages')->name('chat.messages.')->group(function () {

@@ -16,6 +16,7 @@ final class SettingsService
         $settings = Setting::allCached();
 
         $botsEnabled = $settings[SettingKey::BotsEnabled->value] ?? SettingKey::BotsEnabled->defaultValue();
+        $emailVerificationEnabled = $settings[SettingKey::EmailVerificationEnabled->value] ?? SettingKey::EmailVerificationEnabled->defaultValue();
         $botDifficultyValues = $settings[SettingKey::BotDifficulties->value] ?? SettingKey::BotDifficulties->defaultValue();
         $botDifficulties = array_values(array_filter(
             GameBotDifficulty::cases(),
@@ -23,6 +24,6 @@ final class SettingsService
                 && in_array($difficulty->value, $botDifficultyValues, true),
         ));
 
-        return new SettingsData($botsEnabled === true, $botDifficulties);
+        return new SettingsData($botsEnabled === true, $botDifficulties, $emailVerificationEnabled === true);
     }
 }
