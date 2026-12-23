@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
+use App\Domain\Fortify\Notifications\QueuedVerifyEmail;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -24,20 +25,24 @@ class VerificationNotificationTest extends TestCase
 
     public function test_sends_verification_notification(): void
     {
-        Notification::fake();
+        Queue::fake();
 
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
+            ->from(route('verification.notice'))
             ->post(route('verification.send'))
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('status', 'verification-link-sent');
 
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Queue::assertPushedOn('mail', SendQueuedNotifications::class, function (SendQueuedNotifications $job): bool {
+            return $job->notification instanceof QueuedVerifyEmail && $job->channels === ['mail'];
+        });
     }
 
     public function test_does_not_send_verification_notification_if_email_is_verified(): void
     {
-        Notification::fake();
+        Queue::fake();
 
         $user = User::factory()->create();
 
@@ -45,6 +50,6 @@ class VerificationNotificationTest extends TestCase
             ->post(route('verification.send'))
             ->assertRedirect(route('games.index', absolute: false));
 
-        Notification::assertNothingSent();
+        Queue::assertNotPushed(SendQueuedNotifications::class);
     }
 }

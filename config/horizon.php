@@ -101,6 +101,7 @@ return [
     'waits' => [
         'redis:default' => 60,
         'redis:bot-turns' => 60,
+        'redis:mail' => 60,
     ],
 
     /*
@@ -226,6 +227,19 @@ return [
             'timeout' => 65,
             'nice' => 0,
         ],
+        'mail' => [
+            'connection' => 'redis',
+            'queue' => ['mail'],
+            'balance' => 'simple',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 128,
+            'tries' => 3,
+            'backoff' => [10, 30],
+            'timeout' => 30,
+            'nice' => 0,
+        ],
     ],
 
     'environments' => [
@@ -240,6 +254,7 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+            'mail' => [],
         ],
 
         'local' => [
@@ -249,6 +264,7 @@ return [
             'bot-turns' => [
                 'maxProcesses' => 2,
             ],
+            'mail' => [],
         ],
     ],
 

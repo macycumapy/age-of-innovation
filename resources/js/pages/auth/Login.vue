@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
+import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
@@ -56,14 +57,9 @@ defineProps<{
             <div class="grid gap-2">
                 <div class="flex items-center justify-between">
                     <Label for="password">Пароль</Label>
-                    <!--                    <TextLink-->
-                    <!--                        v-if="canResetPassword"-->
-                    <!--                        :href="request()"-->
-                    <!--                        class="text-sm"-->
-                    <!--                        :tabindex="5"-->
-                    <!--                    >-->
-                    <!--                        Забыли пароль?-->
-                    <!--                    </TextLink>-->
+                    <TextLink v-if="canResetPassword" :href="request()" class="text-sm" :tabindex="5">
+                        Забыли пароль?
+                    </TextLink>
                 </div>
                 <PasswordInput
                     id="password"
@@ -91,7 +87,7 @@ defineProps<{
 
         <div class="text-center text-sm text-muted-foreground">
             Нет аккаунта?
-            <TextLink :href="register()" :tabindex="5">Регистрация</TextLink>
+            <TextLink :href="register()" :tabindex="6">Регистрация</TextLink>
         </div>
     </Form>
 </template>

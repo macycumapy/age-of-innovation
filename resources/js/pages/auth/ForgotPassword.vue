@@ -11,8 +11,8 @@ import { email } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
+        title: 'Восстановление пароля',
+        description: 'Введите адрес электронной почты, на который отправить ссылку для сброса пароля',
     },
 });
 
@@ -22,38 +22,41 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password" />
+    <Head title="Восстановление пароля" />
 
-    <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
+    <div v-if="status" role="status" class="mb-4 text-center text-sm font-medium text-green-400">
         {{ status }}
     </div>
 
-    <div class="space-y-6">
-        <Form v-bind="email.form()" v-slot="{ errors, processing }">
+    <Form v-bind="email.form()" v-slot="{ errors, processing }" class="flex flex-col gap-6">
+        <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">Электронная почта</Label>
                 <Input
                     id="email"
                     type="email"
                     name="email"
-                    autocomplete="off"
+                    autocomplete="email"
+                    required
                     autofocus
                     placeholder="email@example.com"
                 />
                 <InputError :message="errors.email" />
             </div>
 
-            <div class="my-6 flex items-center justify-start">
-                <Button class="w-full" :disabled="processing" data-test="email-password-reset-link-button">
-                    <Spinner v-if="processing" />
-                    Email password reset link
-                </Button>
-            </div>
-        </Form>
-
-        <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
+            <Button
+                type="submit"
+                class="mt-4 w-full"
+                :disabled="processing"
+                data-test="email-password-reset-link-button"
+            >
+                <Spinner v-if="processing" />
+                Отправить ссылку
+            </Button>
         </div>
-    </div>
+
+        <div class="text-center text-sm text-muted-foreground">
+            <TextLink :href="login()">Вернуться ко входу</TextLink>
+        </div>
+    </Form>
 </template>

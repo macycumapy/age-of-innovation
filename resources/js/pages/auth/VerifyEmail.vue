@@ -8,8 +8,8 @@ import { send } from '@/routes/verification';
 
 defineOptions({
     layout: {
-        title: 'Email verification',
-        description: 'Please verify your email address by clicking on the link we just emailed to you.',
+        title: 'Подтверждение почты',
+        description: 'Перейдите по ссылке в письме, чтобы подтвердить свой адрес электронной почты',
     },
 });
 
@@ -19,18 +19,27 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification" />
+    <Head title="Подтверждение почты" />
 
-    <div v-if="status === 'verification-link-sent'" class="mb-4 text-center text-sm font-medium text-green-600">
-        A new verification link has been sent to the email address you provided during registration.
+    <div class="flex flex-col gap-6">
+        <p v-if="$page.props.auth.user?.email" class="text-sm text-muted-foreground">
+            Адрес для подтверждения:
+            <span class="font-medium break-all text-foreground">{{ $page.props.auth.user.email }}</span>
+        </p>
+
+        <p v-if="status === 'verification-link-sent'" role="status" class="text-sm font-medium text-green-400">
+            Новая ссылка запрошена. Проверьте почту.
+        </p>
+
+        <Form v-bind="send.form()" v-slot="{ processing }">
+            <Button type="submit" class="w-full" :disabled="processing">
+                <Spinner v-if="processing" />
+                Отправить письмо повторно
+            </Button>
+        </Form>
+
+        <div class="text-center">
+            <TextLink :href="logout()" as="button" class="text-sm">Выйти</TextLink>
+        </div>
     </div>
-
-    <Form v-bind="send.form()" class="space-y-6 text-center" v-slot="{ processing }">
-        <Button :disabled="processing" variant="secondary">
-            <Spinner v-if="processing" />
-            Resend verification email
-        </Button>
-
-        <TextLink :href="logout()" as="button" class="mx-auto block text-sm"> Log out </TextLink>
-    </Form>
 </template>

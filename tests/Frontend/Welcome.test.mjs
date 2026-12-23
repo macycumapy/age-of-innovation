@@ -117,7 +117,7 @@ test('the landing page and auth forms share a color transition that respects red
     }
 });
 
-test('login and registration share the landing page shell and panorama', () => {
+test('public authentication screens share the landing page shell and panorama', () => {
     const entry = readFileSync(new URL('../../resources/js/app.ts', import.meta.url), 'utf8');
     const authLayout = readFileSync(
         new URL('../../resources/js/layouts/auth/AuthPublicLayout.vue', import.meta.url),
@@ -130,6 +130,6 @@ test('login and registration share the landing page shell and panorama', () => {
         authLayout,
         /<PublicLayout>[\s\S]*?<PublicPanorama shade="uniform" class="[^"]*items-center justify-center[^"]*">/,
     );
-    assert.match(entry, /case name === 'auth\/Login':\s*case name === 'auth\/Register':\s*return AuthPublicLayout;/);
+    assert.match(entry, /case name === 'auth\/Login':\s*case name === 'auth\/Register':\s*case name === 'auth\/ForgotPassword':\s*case name === 'auth\/ResetPassword':\s*case name === 'auth\/VerifyEmail':\s*return AuthPublicLayout;/);
     assert.match(entry, /case name\.startsWith\('auth\/'\):\s*return AuthLayout;/);
 });

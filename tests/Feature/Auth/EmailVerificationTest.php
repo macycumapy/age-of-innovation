@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
+use App\Domain\Fortify\Notifications\QueuedVerifyEmail;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\Features;
@@ -38,18 +40,18 @@ class EmailVerificationTest extends TestCase
 
         Event::fake();
 
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)],
-        );
+        App::setLocale('ru');
+        $mail = (new QueuedVerifyEmail())->toMail($user);
+        $this->assertSame('Подтверждение электронной почты', $mail->subject);
+        $this->assertSame('Подтвердить адрес', $mail->actionText);
 
-        $response = $this->actingAs($user)->get($verificationUrl);
+        $response = $this->actingAs($user)->get($mail->actionUrl);
 
         Event::assertDispatched(Verified::class);
 
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
         $response->assertRedirect(route('games.index', absolute: false).'?verified=1');
+        $this->get(route('games.index'))->assertOk();
     }
 
     public function test_email_is_not_verified_with_invalid_hash()

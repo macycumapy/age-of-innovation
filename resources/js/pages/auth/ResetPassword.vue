@@ -11,8 +11,8 @@ import { update } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
+        title: 'Новый пароль',
+        description: 'Придумайте новый пароль и введите его ещё раз для подтверждения',
     },
 });
 
@@ -26,7 +26,7 @@ const inputEmail = ref(props.email);
 </script>
 
 <template>
-    <Head title="Reset password" />
+    <Head title="Новый пароль" />
 
     <Form
         v-bind="update.form()"
@@ -36,41 +36,33 @@ const inputEmail = ref(props.email);
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    autocomplete="email"
-                    v-model="inputEmail"
-                    class="mt-1 block w-full"
-                    readonly
-                />
-                <InputError :message="errors.email" class="mt-2" />
+                <Label for="email">Электронная почта</Label>
+                <Input id="email" type="email" name="email" autocomplete="email" v-model="inputEmail" readonly />
+                <InputError :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">Password</Label>
+                <Label for="password">Новый пароль</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     autocomplete="new-password"
-                    class="mt-1 block w-full"
+                    required
                     autofocus
-                    placeholder="Password"
+                    placeholder="Новый пароль"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation"> Confirm password </Label>
+                <Label for="password_confirmation">Повторите пароль</Label>
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
                     autocomplete="new-password"
-                    class="mt-1 block w-full"
-                    placeholder="Confirm password"
+                    required
+                    placeholder="Повторите пароль"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
@@ -78,7 +70,7 @@ const inputEmail = ref(props.email);
 
             <Button type="submit" class="mt-4 w-full" :disabled="processing" data-test="reset-password-button">
                 <Spinner v-if="processing" />
-                Reset password
+                Сохранить пароль
             </Button>
         </div>
     </Form>
