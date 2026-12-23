@@ -145,3 +145,13 @@ test('Sail is available in production dependencies', () => {
     assert.ok(lock.packages.some(item => item.name === 'laravel/sail'));
     assert.ok(!lock['packages-dev'].some(item => item.name === 'laravel/sail'));
 });
+
+test('Mailpit runs in the same profile as the test database and publishes only a local web UI', () => {
+    const compose = require('js-yaml').load(readFileSync(new URL('../docker-compose.yml', import.meta.url), 'utf8'));
+    const { app, mailpit, mysql_test: testDatabase } = compose.services;
+
+    assert.deepEqual(mailpit.profiles, ['dev']);
+    assert.ok(testDatabase.profiles.includes('dev'));
+    assert.ok(mailpit.networks.some(network => app.networks.includes(network)));
+    assert.deepEqual(mailpit.ports, ['127.0.0.1:${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025']);
+});
