@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { login } from '@/routes';
+import { login, privacy } from '@/routes';
 import { store } from '@/routes/register';
 
 defineProps<{
@@ -99,11 +99,20 @@ defineOptions({
                 <Spinner v-if="processing" />
                 Создать аккаунт
             </Button>
+
+            <TextLink
+                v-if="$page.props.publicSite.seller"
+                :href="privacy()"
+                class="text-sm underline underline-offset-4"
+                :tabindex="6"
+            >
+                Политика обработки персональных данных
+            </TextLink>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
             Уже есть аккаунт?
-            <TextLink :href="login()" class="underline underline-offset-4" :tabindex="6">Войти</TextLink>
+            <TextLink :href="login()" class="underline underline-offset-4" :tabindex="7">Войти</TextLink>
         </div>
     </Form>
 </template>

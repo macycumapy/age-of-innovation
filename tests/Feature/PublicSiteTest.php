@@ -16,6 +16,13 @@ use Tests\TestCase;
 
 class PublicSiteTest extends TestCase
 {
+    private const array SELLER = [
+        'name' => 'Тестовый продавец',
+        'inn' => '000000000000',
+        'city' => 'Тестовый город',
+        'phone' => '+70000000000',
+    ];
+
     public function test_public_pages_use_canonical_urls_from_the_configured_origin(): void
     {
         $this->withoutVite();
@@ -37,9 +44,71 @@ class PublicSiteTest extends TestCase
                 ->where('canonicalUrl', 'https://game.example/rules'));
     }
 
+    public function test_guest_sees_the_configured_monthly_price(): void
+    {
+        $this->withoutVite();
+        config([
+            'app.url' => 'https://age-of-innovation.ru',
+            'billing.monthly_price_minor' => 42_500,
+            'public-site.support_email' => 'support@example.test',
+            'public-site.seller' => null,
+            'inertia.ssr.enabled' => false,
+        ]);
+
+        $this->get('http://internal.example/pricing?utm_source=forum')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Pricing')
+                ->where('auth.user', null)
+                ->where('canonicalUrl', 'https://age-of-innovation.ru/pricing')
+                ->where('priceMinor', 42_500)
+                ->where('currency', 'RUB')
+                ->where('publicSite.supportEmail', 'support@example.test')
+                ->where('publicSite.seller', null));
+    }
+
+    public function test_legal_pages_are_unavailable_until_published(): void
+    {
+        $this->withoutVite();
+        config(['public-site.seller' => null, 'inertia.ssr.enabled' => false]);
+
+        $this->get('/offer')->assertNotFound();
+        $this->get('/privacy')->assertNotFound();
+    }
+
+    public function test_published_legal_pages_and_seller_details_are_public(): void
+    {
+        $this->withoutVite();
+        config([
+            'app.url' => 'https://age-of-innovation.ru',
+            'public-site.seller' => self::SELLER,
+            'inertia.ssr.enabled' => false,
+        ]);
+
+        foreach ([
+            '/offer' => ['Публичная оферта', '<h2>Отказ от услуги и возврат</h2>'],
+            '/privacy' => ['Политика обработки персональных данных', '<h2>Какие данные и для чего обрабатываются</h2>'],
+        ] as $path => [$title, $heading]) {
+            $this->get($path)
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('LegalDocument')
+                    ->where('auth.user', null)
+                    ->where('canonicalUrl', 'https://age-of-innovation.ru'.$path)
+                    ->where('title', $title)
+                    ->where('publicSite.seller', self::SELLER)
+                    ->where('documentHtml', fn (string $html): bool => str_contains($html, $heading) && ! str_contains($html, 'Черновик')));
+        }
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<loc>https://age-of-innovation.ru/offer</loc>', false)
+            ->assertSee('<loc>https://age-of-innovation.ru/privacy</loc>', false);
+    }
+
     public function test_sitemap_lists_public_pages_and_robots_points_to_it(): void
     {
-        config(['app.url' => 'https://game.example']);
+        config(['app.url' => 'https://game.example', 'public-site.seller' => null]);
 
         $response = $this->get('/sitemap.xml')
             ->assertOk()
@@ -51,7 +120,7 @@ class PublicSiteTest extends TestCase
         $xml->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
         $locations = $xml->xpath('/s:urlset/s:url/s:loc');
         $this->assertIsArray($locations);
-        $this->assertSame(['https://game.example/', 'https://game.example/rules'], array_map(strval(...), $locations));
+        $this->assertSame(['https://game.example/', 'https://game.example/rules', 'https://game.example/pricing'], array_map(strval(...), $locations));
 
         $this->get('/robots.txt')
             ->assertOk()
@@ -89,9 +158,14 @@ class PublicSiteTest extends TestCase
         string $path,
         string $title,
         string $heading,
-        string $link,
+        ?string $link,
     ): void {
-        config(['app.url' => 'https://game.example', 'inertia.ssr.throw_on_error' => true]);
+        config([
+            'app.url' => 'https://game.example',
+            'public-site.seller' => self::SELLER,
+            'public-site.support_email' => 'support@example.test',
+            'inertia.ssr.throw_on_error' => true,
+        ]);
         Vite::useHotFile(storage_path('framework/testing/production-vite.hot'));
 
         $body = $this->get($path)->assertOk()->getContent();
@@ -103,16 +177,26 @@ class PublicSiteTest extends TestCase
         $this->assertStringContainsString($title, $html->title);
         $this->assertNotNull($html->querySelector('head meta[name="description"][content]'));
         $this->assertStringContainsString($heading, $html->querySelector('main h1')?->textContent ?? '');
-        $this->assertNotNull($html->querySelector('main a[href="'.$link.'"]'));
+        if ($link !== null) {
+            $this->assertNotNull($html->querySelector('main a[href="'.$link.'"]'));
+        }
         $this->assertNotNull($html->querySelector('header nav a[href="/rules"]'));
+        $this->assertNotNull($html->querySelector('header nav a[href="/pricing"]'));
+        $this->assertNotNull($html->querySelector('footer a[href="/offer"]'));
+        $this->assertNotNull($html->querySelector('footer a[href="/privacy"]'));
+        $this->assertNotNull($html->querySelector('footer a[href="mailto:support@example.test"]'));
+        $this->assertNotNull($html->querySelector('footer a[href="tel:+70000000000"]'));
     }
 
-    /** @return array<string, array{string, string, string, string}> */
+    /** @return array<string, array{string, string, string, ?string}> */
     public static function publicPages(): array
     {
         return [
             'home' => ['/', 'играть онлайн', 'Age of', '/rules'],
             'rules' => ['/rules', 'Правила игры', 'Правила Age of Innovation', '/register'],
+            'pricing' => ['/pricing', 'Тариф', 'Тариф', '/register'],
+            'offer' => ['/offer', 'Публичная оферта', 'Публичная оферта', null],
+            'privacy' => ['/privacy', 'Политика обработки персональных данных', 'Политика обработки персональных данных', null],
         ];
     }
 }

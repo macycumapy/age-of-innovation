@@ -50,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        Inertia::disableSsr(fn (): bool => ! config()->boolean('inertia.ssr.enabled') || ! request()->routeIs('home', 'rules'));
+        Inertia::disableSsr(fn (): bool => ! config()->boolean('inertia.ssr.enabled') || ! request()->routeIs('home', 'rules', 'pricing', 'offer', 'privacy'));
 
         Gate::define(
             'access-admin',

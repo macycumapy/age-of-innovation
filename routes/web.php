@@ -60,6 +60,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicSiteController::class, 'home'])->name('home');
 Route::get('/rules', [PublicSiteController::class, 'rules'])->name('rules');
+Route::get('/pricing', [PublicSiteController::class, 'pricing'])->name('pricing');
+Route::get('/offer', [PublicSiteController::class, 'offer'])->name('offer');
+Route::get('/privacy', [PublicSiteController::class, 'privacy'])->name('privacy');
 Route::get('/sitemap.xml', [PublicSiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicSiteController::class, 'robots'])->name('robots');
 

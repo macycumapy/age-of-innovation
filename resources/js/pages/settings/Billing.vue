@@ -15,6 +15,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { offer } from '@/routes';
 import { activate, cancelRenewal, show, topUp } from '@/routes/billing';
 
 defineOptions({
@@ -97,6 +98,13 @@ const formatCalendarDate = (date: string): string => calendarDate.format(new Dat
                                 месяц подписки. Следующее списание запланировано на
                                 {{ formatCalendarDate(billing.firstRenewalDate) }}. Подписка продлевается раз в месяц
                                 при достаточном балансе. Автопродление можно отключить в настройках.
+                                <Link
+                                    v-if="$page.props.publicSite.seller"
+                                    :href="offer()"
+                                    class="underline underline-offset-4"
+                                >
+                                    Условия оплаты и возврата
+                                </Link>
                             </DialogDescription>
                         </DialogHeader>
                         <Form
@@ -136,6 +144,13 @@ const formatCalendarDate = (date: string): string => calendarDate.format(new Dat
                         >Пополнить на {{ amount(billing.priceMinor) }}</Button
                     >
                     <InputError :message="errors.billing || errors.amount || errors.request_id" />
+                    <Link
+                        v-if="$page.props.publicSite.seller"
+                        :href="offer()"
+                        class="text-sm text-muted-foreground underline underline-offset-4"
+                    >
+                        Условия оплаты и возврата
+                    </Link>
                 </Form>
             </CardContent>
         </Card>
@@ -198,6 +213,13 @@ const formatCalendarDate = (date: string): string => calendarDate.format(new Dat
                                 Сегодня спишется {{ amount(billing.priceMinor) }}. Следующее списание запланировано на
                                 {{ formatCalendarDate(billing.firstRenewalDate) }}. Подписка продлевается раз в месяц
                                 при достаточном балансе. Автопродление можно отключить в настройках.
+                                <Link
+                                    v-if="$page.props.publicSite.seller"
+                                    :href="offer()"
+                                    class="underline underline-offset-4"
+                                >
+                                    Условия оплаты и возврата
+                                </Link>
                             </DialogDescription>
                         </DialogHeader>
 

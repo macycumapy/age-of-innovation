@@ -17,6 +17,15 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            publicSite: {
+                supportEmail: string;
+                seller: {
+                    name: string;
+                    inn: string;
+                    city: string;
+                    phone: string;
+                } | null;
+            };
             reverb: {
                 key: string;
                 host: string;

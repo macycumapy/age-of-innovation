@@ -40,6 +40,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'publicSite' => [
+                'supportEmail' => config()->string('public-site.support_email'),
+                'seller' => config('public-site.seller'),
+            ],
             'reverb' => config('reverb.client'),
             'auth' => [
                 'user' => $request->user(),
