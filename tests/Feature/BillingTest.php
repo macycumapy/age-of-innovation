@@ -83,6 +83,15 @@ final class BillingTest extends TestCase
         $this->assertEquals($updatedAt, $wallet->refresh()->updated_at);
     }
 
+    public function test_invalid_top_up_returns_russian_errors(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->postJson(route('billing.top-up'), ['amount' => 0, 'request_id' => 'invalid-id'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.amount.0', 'Сумма должна быть больше нуля.')
+            ->assertJsonPath('errors.request_id.0', 'Не удалось проверить запрос. Обновите страницу и попробуйте ещё раз.');
+    }
+
     public function test_checking_for_an_entry_does_not_add_a_lock(): void
     {
         $wallet = BillingWallet::factory()->create();

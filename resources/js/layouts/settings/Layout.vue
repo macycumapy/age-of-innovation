@@ -13,15 +13,15 @@ import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profile',
+        title: 'Профиль',
         href: editProfile(),
     },
     {
-        title: 'Security',
+        title: 'Безопасность',
         href: editSecurity(),
     },
     {
-        title: 'Appearance',
+        title: 'Внешний вид',
         href: editAppearance(),
     },
     {
@@ -34,12 +34,12 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="px-4 py-6">
-        <Heading title="Settings" description="Manage your profile and account settings" />
+    <div lang="ru" class="px-4 py-6">
+        <Heading title="Настройки" description="Управляйте профилем и настройками аккаунта" />
 
         <div class="flex flex-col lg:flex-row lg:space-x-12">
             <aside class="w-full max-w-xl lg:w-48">
-                <nav class="flex flex-col space-y-1 space-x-0" aria-label="Settings">
+                <nav class="flex flex-col space-y-1 space-x-0" aria-label="Настройки">
                     <Button
                         v-for="item in sidebarNavItems"
                         :key="toUrl(item.href)"

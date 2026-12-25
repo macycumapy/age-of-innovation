@@ -9,37 +9,32 @@ import { store } from '@/routes/password/confirm';
 
 defineOptions({
     layout: {
-        title: 'Confirm password',
-        description: 'This is a secure area of the application. Please confirm your password before continuing.',
+        title: 'Подтверждение пароля',
+        description: 'Введите пароль от аккаунта, чтобы продолжить.',
     },
 });
 </script>
 
 <template>
-    <Head title="Confirm password" />
+    <Head title="Подтверждение пароля" />
 
-    <Form v-bind="store.form()" reset-on-success v-slot="{ errors, processing }">
-        <div class="space-y-6">
-            <div class="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    class="mt-1 block w-full"
-                    required
-                    autocomplete="current-password"
-                    autofocus
-                />
-
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="flex items-center">
-                <Button class="w-full" :disabled="processing" data-test="confirm-password-button">
-                    <Spinner v-if="processing" />
-                    Confirm password
-                </Button>
-            </div>
+    <Form v-bind="store.form()" reset-on-success v-slot="{ errors, processing }" class="grid gap-6">
+        <div class="grid gap-2">
+            <Label for="password">Пароль</Label>
+            <PasswordInput
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                autofocus
+                placeholder="Пароль"
+            />
+            <InputError :message="errors.password" />
         </div>
+
+        <Button type="submit" class="w-full" :disabled="processing" data-test="confirm-password-button">
+            <Spinner v-if="processing" />
+            Подтвердить пароль
+        </Button>
     </Form>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { InvalidDomainError, NotSupportedError, PasskeyExistsError, UserCancelledError } from '@laravel/passkeys';
 import { usePasskeyRegister } from '@laravel/passkeys/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,18 +30,44 @@ const getDefaultPasskeyName = () => {
         { pattern: /Windows/, name: 'Windows' },
     ].find(({ pattern }) => pattern.test(ua))?.name;
 
-    return [browser, os].filter(Boolean).join(' on ') || '';
+    return [browser, os].filter(Boolean).join(' · ') || '';
 };
 
 const name = ref(getDefaultPasskeyName());
 const showForm = ref(false);
 
-const { register, isLoading, error, isSupported } = usePasskeyRegister({
+const { register, isLoading, errorInstance, isSupported } = usePasskeyRegister({
     onSuccess: () => {
         name.value = '';
         showForm.value = false;
         emit('success');
     },
+});
+
+const errorMessage = computed(() => {
+    const error = errorInstance.value;
+
+    if (!error) {
+        return undefined;
+    }
+
+    if (error instanceof UserCancelledError) {
+        return 'Добавление ключа отменено.';
+    }
+
+    if (error instanceof PasskeyExistsError) {
+        return 'На этом устройстве уже есть ключ для вашего аккаунта.';
+    }
+
+    if (error instanceof InvalidDomainError) {
+        return 'Ключи входа недоступны по этому адресу.';
+    }
+
+    if (error instanceof NotSupportedError) {
+        return 'Этот браузер не поддерживает ключи входа.';
+    }
+
+    return 'Не удалось добавить ключ входа. Попробуйте ещё раз.';
 });
 
 const handleSubmit = async (event: Event) => {
@@ -60,31 +87,31 @@ const handleCancel = () => {
 </script>
 
 <template>
-    <div v-if="!isSupported" class="text-sm text-muted-foreground">Passkeys are not supported in this browser.</div>
+    <div v-if="!isSupported" class="text-sm text-muted-foreground">Этот браузер не поддерживает ключи входа.</div>
 
-    <Button v-else-if="!showForm" variant="outline" @click="showForm = true"> Add passkey </Button>
+    <Button v-else-if="!showForm" variant="outline" @click="showForm = true">Добавить ключ</Button>
 
     <form v-else @submit="handleSubmit" class="space-y-4 rounded-lg border border-border bg-muted/50 p-4">
         <div class="grid gap-2">
-            <Label for="passkey-name">Passkey name</Label>
+            <Label for="passkey-name">Название ключа</Label>
             <Input
                 id="passkey-name"
                 type="text"
                 v-model="name"
-                placeholder="e.g., MacBook Pro, iPhone"
+                placeholder="Например, MacBook Pro или iPhone"
                 class="mt-1 block w-full border-foreground/20"
                 autofocus
             />
-            <p class="text-xs text-muted-foreground">A name helps you identify this passkey later.</p>
+            <p class="text-xs text-muted-foreground">Название поможет найти этот ключ в списке.</p>
         </div>
 
-        <InputError v-if="error" :message="error" />
+        <InputError v-if="errorMessage" :message="errorMessage" />
 
         <div class="flex gap-2">
             <Button type="submit" :disabled="isLoading || !name.trim()">
-                {{ isLoading ? 'Registering...' : 'Register passkey' }}
+                {{ isLoading ? 'Добавляем…' : 'Добавить ключ' }}
             </Button>
-            <Button type="button" variant="ghost" @click="handleCancel"> Cancel </Button>
+            <Button type="button" variant="ghost" @click="handleCancel">Отмена</Button>
         </div>
     </form>
 </template>

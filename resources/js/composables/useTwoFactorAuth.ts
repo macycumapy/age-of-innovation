@@ -37,7 +37,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             qrCodeSvg.value = svg;
         } catch {
-            errors.value.push('Failed to fetch QR code');
+            errors.value.push('Не удалось загрузить QR-код.');
             qrCodeSvg.value = null;
         }
     };
@@ -50,7 +50,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             manualSetupKey.value = key;
         } catch {
-            errors.value.push('Failed to fetch a setup key');
+            errors.value.push('Не удалось загрузить ключ настройки.');
             manualSetupKey.value = null;
         }
     };
@@ -76,7 +76,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             clearErrors();
             recoveryCodesList.value = (await http.submit(recoveryCodes())) as string[];
         } catch {
-            errors.value.push('Failed to fetch recovery codes');
+            errors.value.push('Не удалось загрузить коды восстановления.');
             recoveryCodesList.value = [];
         }
     };

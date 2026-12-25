@@ -31,33 +31,33 @@ onUnmounted(() => clearTwoFactorAuthData());
     <div v-if="canManageTwoFactor" class="space-y-6">
         <Heading
             variant="small"
-            title="Two-factor authentication"
-            description="Manage your two-factor authentication settings"
+            title="Двухфакторная аутентификация"
+            description="Настройте дополнительную защиту при входе в аккаунт"
         />
 
         <div v-if="!twoFactorEnabled" class="flex flex-col items-start justify-start space-y-4">
             <p class="text-sm text-muted-foreground">
-                When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin
-                can be retrieved from a TOTP-supported application on your phone.
+                После подключения при входе понадобится одноразовый код из приложения-аутентификатора на телефоне.
             </p>
 
             <div>
-                <Button v-if="hasSetupData" @click="showSetupModal = true"> <ShieldCheck />Continue setup </Button>
+                <Button v-if="hasSetupData" @click="showSetupModal = true">
+                    <ShieldCheck />Продолжить настройку
+                </Button>
                 <Form v-else v-bind="enable.form()" @success="showSetupModal = true" #default="{ processing }">
-                    <Button type="submit" :disabled="processing"> Enable 2FA </Button>
+                    <Button type="submit" :disabled="processing"> Подключить </Button>
                 </Form>
             </div>
         </div>
 
         <div v-else class="flex flex-col items-start justify-start space-y-4">
             <p class="text-sm text-muted-foreground">
-                You will be prompted for a secure, random pin during login, which you can retrieve from the
-                TOTP-supported application on your phone.
+                При входе в аккаунт введите одноразовый код из приложения-аутентификатора.
             </p>
 
             <div class="relative inline">
                 <Form v-bind="disable.form()" #default="{ processing }">
-                    <Button variant="destructive" type="submit" :disabled="processing"> Disable 2FA </Button>
+                    <Button variant="destructive" type="submit" :disabled="processing"> Отключить </Button>
                 </Form>
             </div>
 

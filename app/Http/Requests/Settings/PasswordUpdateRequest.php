@@ -24,4 +24,18 @@ class PasswordUpdateRequest extends FormRequest
             'password' => $this->passwordRules(),
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => 'Введите текущий пароль.',
+            'current_password.string' => 'Неверный текущий пароль.',
+            'current_password.current_password' => 'Неверный текущий пароль.',
+            'password.required' => 'Введите новый пароль.',
+            'password.string' => 'Пароль должен быть строкой.',
+            'password.min' => 'Новый пароль должен содержать не менее :min символов.',
+            'password.confirmed' => 'Новый пароль и его подтверждение не совпадают.',
+        ];
+    }
 }

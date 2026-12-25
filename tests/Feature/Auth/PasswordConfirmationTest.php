@@ -6,6 +6,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\App;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -32,5 +33,16 @@ class PasswordConfirmationTest extends TestCase
         $response = $this->get(route('password.confirm'));
 
         $response->assertRedirect(route('login'));
+    }
+
+    public function test_incorrect_password_confirmation_returns_a_russian_error(): void
+    {
+        App::setLocale('ru');
+
+        $this->actingAs(User::factory()->create())
+            ->from(route('password.confirm'))
+            ->post(route('password.confirm.store'), ['password' => 'wrong-password'])
+            ->assertRedirect(route('password.confirm'))
+            ->assertSessionHasErrors(['password' => 'Неверный пароль.']);
     }
 }

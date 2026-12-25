@@ -23,4 +23,14 @@ class ProfileDeleteRequest extends FormRequest
             'password' => $this->currentPasswordRules(),
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'password.required' => 'Введите пароль.',
+            'password.string' => 'Неверный пароль.',
+            'password.current_password' => 'Неверный пароль.',
+        ];
+    }
 }

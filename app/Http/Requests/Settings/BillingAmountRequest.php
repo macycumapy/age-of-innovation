@@ -18,4 +18,17 @@ final class BillingAmountRequest extends FormRequest
             'activate_subscription' => ['sometimes', 'boolean'],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'amount.required' => 'Укажите сумму.',
+            'amount.integer' => 'Сумма указана в неверном формате.',
+            'amount.min' => 'Сумма должна быть больше нуля.',
+            'request_id' => 'Не удалось проверить запрос. Обновите страницу и попробуйте ещё раз.',
+            'paid_until.date' => 'Указана неверная дата окончания подписки.',
+            'activate_subscription.boolean' => 'Указано неверное значение для подключения подписки.',
+        ];
+    }
 }

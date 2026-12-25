@@ -37,6 +37,7 @@ createInertiaApp({
             case name === 'auth/ForgotPassword':
             case name === 'auth/ResetPassword':
             case name === 'auth/VerifyEmail':
+            case name === 'auth/ConfirmPassword':
                 return AuthPublicLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;

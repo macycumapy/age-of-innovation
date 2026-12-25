@@ -37,26 +37,25 @@ const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
-            description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+            title: 'Двухфакторная аутентификация подключена',
+            description: 'Отсканируйте QR-код или введите ключ настройки в приложении-аутентификаторе.',
+            buttonText: 'Закрыть',
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: 'Подтверждение кода',
+            description: 'Введите шестизначный код из приложения-аутентификатора.',
+            buttonText: 'Продолжить',
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
+        title: 'Подключение двухфакторной аутентификации',
         description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+            'Чтобы завершить настройку, отсканируйте QR-код или введите ключ настройки в приложении-аутентификаторе.',
+        buttonText: 'Продолжить',
     };
 });
 
@@ -156,7 +155,7 @@ watch(
 
                         <div class="relative flex w-full items-center justify-center">
                             <div class="absolute inset-0 top-1/2 h-px w-full bg-border" />
-                            <span class="relative bg-card px-2 py-1">or, enter the code manually</span>
+                            <span class="relative bg-card px-2 py-1">Или введите ключ вручную</span>
                         </div>
 
                         <div class="flex w-full items-center justify-center space-x-2">
@@ -170,11 +169,14 @@ watch(
                                 <template v-else>
                                     <input
                                         type="text"
+                                        aria-label="Ключ настройки"
                                         readonly
                                         :value="manualSetupKey"
                                         class="h-full w-full bg-background p-3 text-foreground"
                                     />
                                     <button
+                                        type="button"
+                                        aria-label="Скопировать ключ настройки"
                                         @click="copy(manualSetupKey || '')"
                                         class="relative block h-auto border-l border-border px-3 hover:bg-muted"
                                     >
@@ -199,12 +201,19 @@ watch(
                         <input type="hidden" name="code" :value="code" />
                         <div ref="pinInputContainerRef" class="relative w-full space-y-3">
                             <div class="flex w-full flex-col items-center justify-center space-y-3 py-2">
-                                <InputOTP id="otp" v-model="code" :maxlength="6" :disabled="processing" autofocus>
+                                <InputOTP
+                                    id="otp"
+                                    v-model="code"
+                                    aria-label="Код подтверждения"
+                                    :maxlength="6"
+                                    :disabled="processing"
+                                    autofocus
+                                >
                                     <InputOTPGroup>
                                         <InputOTPSlot v-for="index in 6" :key="index" :index="index - 1" />
                                     </InputOTPGroup>
                                 </InputOTP>
-                                <InputError :message="errors?.code" />
+                                <InputError :message="errors.code" />
                             </div>
 
                             <div class="flex w-full items-center space-x-5">
@@ -215,10 +224,10 @@ watch(
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
-                                    Back
+                                    Назад
                                 </Button>
                                 <Button type="submit" class="w-auto flex-1" :disabled="processing || code.length < 6">
-                                    Confirm
+                                    Подтвердить
                                 </Button>
                             </div>
                         </div>

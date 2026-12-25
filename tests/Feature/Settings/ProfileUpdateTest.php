@@ -6,6 +6,7 @@ namespace Tests\Feature\Settings;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\App;
 use Tests\TestCase;
 
 class ProfileUpdateTest extends TestCase
@@ -25,6 +26,8 @@ class ProfileUpdateTest extends TestCase
 
     public function test_profile_information_can_be_updated()
     {
+        App::setLocale('ru');
+
         $user = User::factory()->create();
 
         $response = $this
@@ -36,6 +39,7 @@ class ProfileUpdateTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
+            ->assertInertiaFlash('toast.message', 'Профиль обновлён.')
             ->assertRedirect(route('profile.edit'));
 
         $user->refresh();
@@ -43,6 +47,18 @@ class ProfileUpdateTest extends TestCase
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_invalid_profile_details_return_russian_errors(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->from(route('profile.edit'))
+            ->patch(route('profile.update'), ['name' => '', 'email' => 'invalid-email'])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasErrors([
+                'name' => 'Введите имя.',
+                'email' => 'Введите корректный адрес электронной почты.',
+            ]);
     }
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged()
@@ -93,7 +109,7 @@ class ProfileUpdateTest extends TestCase
             ]);
 
         $response
-            ->assertSessionHasErrors('password')
+            ->assertSessionHasErrors(['password' => 'Неверный пароль.'])
             ->assertRedirect(route('profile.edit'));
 
         $this->assertNotNull($user->fresh());
