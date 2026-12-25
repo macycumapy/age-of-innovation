@@ -29,13 +29,20 @@ class SecurityController extends Controller
                     ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
                     ->latest()
                     ->get()
-                    ->map(fn ($passkey) => [
-                        'id' => $passkey->id,
-                        'name' => $passkey->name,
-                        'authenticator' => $passkey->authenticator,
-                        'created_at_diff' => $passkey->created_at->locale('ru')->diffForHumans(),
-                        'last_used_at_diff' => $passkey->last_used_at?->locale('ru')->diffForHumans(),
-                    ])
+                    ->map(function ($passkey): array {
+                        $createdAt = $passkey->created_at;
+                        $lastUsedAt = $passkey->last_used_at;
+                        $createdAt->locale('ru');
+                        $lastUsedAt?->locale('ru');
+
+                        return [
+                            'id' => $passkey->id,
+                            'name' => $passkey->name,
+                            'authenticator' => $passkey->authenticator,
+                            'created_at_diff' => $createdAt->diffForHumans(),
+                            'last_used_at_diff' => $lastUsedAt?->diffForHumans(),
+                        ];
+                    })
                     ->values()
                     ->all()
                 : [],
