@@ -76,6 +76,7 @@ class PublicSiteController extends Controller
         abort_if(config('public-site.seller') === null, 404);
 
         $document = File::get(resource_path("legal/{$routeName}.md"));
+        $document = str_replace('{{ site_url }}', rtrim($this->publicUrl('home'), '/'), $document);
 
         return $this->publicPage('LegalDocument', $routeName, [
             'title' => $title,

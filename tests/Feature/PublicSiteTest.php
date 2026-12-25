@@ -80,7 +80,7 @@ class PublicSiteTest extends TestCase
     {
         $this->withoutVite();
         config([
-            'app.url' => 'https://age-of-innovation.ru',
+            'app.url' => 'https://game.example/',
             'public-site.seller' => self::SELLER,
             'inertia.ssr.enabled' => false,
         ]);
@@ -94,16 +94,18 @@ class PublicSiteTest extends TestCase
                 ->assertInertia(fn (Assert $page) => $page
                     ->component('LegalDocument')
                     ->where('auth.user', null)
-                    ->where('canonicalUrl', 'https://age-of-innovation.ru'.$path)
+                    ->where('canonicalUrl', 'https://game.example'.$path)
                     ->where('title', $title)
                     ->where('publicSite.seller', self::SELLER)
-                    ->where('documentHtml', fn (string $html): bool => str_contains($html, $heading) && ! str_contains($html, 'Черновик')));
+                    ->where('documentHtml', fn (string $html): bool => str_contains($html, $heading)
+                        && str_contains($html, '<a href="https://game.example">https://game.example</a>')
+                        && ! str_contains($html, 'Черновик')));
         }
 
         $this->get('/sitemap.xml')
             ->assertOk()
-            ->assertSee('<loc>https://age-of-innovation.ru/offer</loc>', false)
-            ->assertSee('<loc>https://age-of-innovation.ru/privacy</loc>', false);
+            ->assertSee('<loc>https://game.example/offer</loc>', false)
+            ->assertSee('<loc>https://game.example/privacy</loc>', false);
     }
 
     public function test_sitemap_lists_public_pages_and_robots_points_to_it(): void
