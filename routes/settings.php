@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Settings\BillingController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -26,6 +27,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
+
+    Route::controller(BillingController::class)
+        ->prefix('settings/billing')
+        ->name('billing.')
+        ->group(function () {
+            Route::get('', 'show')->name('show');
+            Route::post('top-up', 'topUp')->name('top-up');
+            Route::post('subscription', 'activate')->name('activate');
+            Route::delete('subscription/renewal', 'cancelRenewal')->name('cancel-renewal');
+        });
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

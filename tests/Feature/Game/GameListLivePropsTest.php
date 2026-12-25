@@ -72,6 +72,7 @@ final class GameListLivePropsTest extends TestCase
             ->assertOk()
             ->assertHeader('X-Inertia', 'true')
             ->assertJsonPath('component', 'games/Index')
+            ->assertJsonPath('props.canCreateLobby', true)
             ->assertJsonCount(2, 'props.games.data')
             ->assertJsonPath('props.games.data.0.id', $newLobby->id)
             ->assertJsonPath('props.games.data.0.status', GameStatus::Lobby->value)

@@ -16,9 +16,11 @@ Before applying any rule, check what the application already does. Laravel offer
 
 Check sibling files, related controllers, models, or tests for established patterns. If one exists, follow it. Don't introduce a second way. These rules are defaults for when no pattern exists yet, not overrides.
 
-## Project Convention: Controller Queries
+## Project Conventions
 
-In this project, controllers must not construct database queries. Put filters, ordering, eager loading, projections, and pagination limits in custom model builders under `app/Models/Builders/`. Controllers may call descriptive builder methods and execute the prepared query. Read [rules/routing.md](rules/routing.md) and [rules/eloquent.md](rules/eloquent.md) when adding or changing controller data access.
+- **Actions** own independent state-changing use cases and their transaction boundaries. Give each action one public operation, `execute()`. Use services for domain logic shared across operations, such as calculating a subscription period. See [rules/architecture.md](rules/architecture.md).
+- **Model builders** define filters, ordering, eager loading, projections, and pagination in `app/Models/Builders/`. Keep reads free of writes and make row locks explicit. See [rules/routing.md](rules/routing.md) and [rules/eloquent.md](rules/eloquent.md).
+- **Controllers and resources** handle delivery. Controllers invoke actions and execute prepared builder queries. Resources serialize loaded data and precomputed domain statuses.
 
 ## How to Apply
 

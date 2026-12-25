@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import GamePlayerController from '@/actions/App/Http/Controllers/Game/GamePlayerController';
 import GamePlayerReadinessController from '@/actions/App/Http/Controllers/Game/GamePlayerReadinessController';
 import GameStartController from '@/actions/App/Http/Controllers/Game/GameStartController';
@@ -8,6 +9,7 @@ import GamePlayerRemovalDialog from '@/components/game/GamePlayerRemovalDialog.v
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { show as showBilling } from '@/routes/billing';
 import type { Settings, GamePlayerSummary, GameResource } from '@/types';
 
 defineProps<{
@@ -119,9 +121,15 @@ defineProps<{
                     #default="{ errors, processing }"
                     class="grid gap-2"
                 >
-                    <InputError :message="errors.game" />
+                    <InputError :message="errors.billing || errors.game" />
+                    <p v-if="game.hostingSubscriptionRequired && !errors.billing" class="text-sm text-muted-foreground">
+                        Для запуска новой партии нужна подписка.
+                    </p>
                     <Button type="submit" :disabled="processing || !game.data.canStart">
                         {{ processing ? 'Запуск…' : 'Начать игру' }}
+                    </Button>
+                    <Button v-if="game.hostingSubscriptionRequired || errors.billing" as-child variant="link">
+                        <Link :href="showBilling()">Баланс и подписка</Link>
                     </Button>
                 </Form>
             </div>

@@ -56,7 +56,7 @@ Keep mutations and transactions in domain actions. Do not move query-building ch
 
 ## Keep Controllers Thin
 
-Aim for under 10 lines per method. Extract business logic to action or service classes.
+Aim for under 10 lines per method. Keep controllers focused on validated input, calling domain actions, executing prepared builder queries, and returning responses. Have resources serialize loaded data and precomputed domain statuses.
 
 Incorrect:
 ```php

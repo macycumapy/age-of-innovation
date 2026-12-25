@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
+import { Form, Link } from '@inertiajs/vue3';
+import TriangleAlert from '@lucide/vue/dist/esm/icons/triangle-alert.mjs';
 import { ref } from 'vue';
 import GameController from '@/actions/App/Http/Controllers/Game/GameController';
 import InputError from '@/components/InputError.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -14,6 +16,9 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { show as showBilling } from '@/routes/billing';
+
+defineProps<{ canCreateLobby: boolean }>();
 
 const isOpen = ref(false);
 </script>
@@ -33,10 +38,12 @@ const isOpen = ref(false);
             >
                 <DialogHeader>
                     <DialogTitle>Новая игра</DialogTitle>
-                    <DialogDescription>Выберите сторону игрового поля.</DialogDescription>
+                    <DialogDescription v-if="canCreateLobby && !errors.billing">
+                        Выберите сторону игрового поля.
+                    </DialogDescription>
                 </DialogHeader>
 
-                <fieldset class="grid gap-2">
+                <fieldset v-if="canCreateLobby && !errors.billing" class="grid gap-2">
                     <legend class="text-sm font-medium">Количество игроков</legend>
                     <div class="flex flex-wrap gap-2">
                         <label
@@ -67,11 +74,26 @@ const isOpen = ref(false);
                     <InputError :message="errors.map_variant" />
                 </fieldset>
 
+                <Alert
+                    v-else
+                    class="border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-500 dark:bg-amber-950/60 dark:text-amber-100"
+                >
+                    <TriangleAlert aria-hidden="true" />
+                    <AlertDescription class="gap-2 text-inherit">
+                        <DialogDescription class="text-inherit">
+                            {{ errors.billing || 'Для создания лобби активируйте подписку организатора.' }}
+                        </DialogDescription>
+                        <Link :href="showBilling()" class="font-medium underline underline-offset-4"
+                            >Баланс и подписка</Link
+                        >
+                    </AlertDescription>
+                </Alert>
+
                 <DialogFooter class="gap-2">
                     <DialogClose as-child>
                         <Button type="button" variant="outline">Отмена</Button>
                     </DialogClose>
-                    <Button type="submit" variant="gold" :disabled="processing">
+                    <Button type="submit" variant="gold" :disabled="processing || !canCreateLobby || !!errors.billing">
                         {{ processing ? 'Создание…' : 'Создать игру' }}
                     </Button>
                 </DialogFooter>

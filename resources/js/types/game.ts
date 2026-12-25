@@ -19,6 +19,7 @@ export type GameCollection = {
 };
 
 export type GameResource = {
+    hostingSubscriptionRequired: boolean;
     data: GameSummary & {
         version: number;
         players: GamePlayerSummary[];

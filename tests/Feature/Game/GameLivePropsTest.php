@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Game;
 
+use App\Models\BillingWallet;
 use App\Models\Game;
 use App\Models\GamePlayer;
 use App\Models\User;
@@ -67,10 +68,13 @@ final class GameLivePropsTest extends TestCase
         $owner = User::factory()->create();
         $game = Game::factory()->create();
         $ownerPlayer = GamePlayer::factory()->for($game)->for($owner)->create(['seat' => 1]);
-        $response = $this->actingAs($owner)->get(route('games.show', $game))->assertOk();
+        $response = $this->actingAs($owner)
+            ->get(route('games.show', $game))
+            ->assertInertia(fn (Assert $page): Assert => $page->where('game.hostingSubscriptionRequired', false));
 
         $ownerPlayer->update(['is_ready' => true]);
         GamePlayer::factory()->ready()->for($game)->create(['seat' => 2]);
+        BillingWallet::factory()->create(['user_id' => $owner->id, 'trial_used_at' => now()]);
 
         $this->get(route('games.show', $game), $this->partialHeaders('game', $response->viewData('page')['version']))
             ->assertOk()
@@ -80,6 +84,8 @@ final class GameLivePropsTest extends TestCase
             ->assertJsonPath('props.game.data.players.0.isReady', true)
             ->assertJsonPath('props.game.data.players.1.isReady', true)
             ->assertJsonPath('props.game.data.canStart', true)
+            ->assertJsonPath('props.game.hostingSubscriptionRequired', true)
+            ->assertJsonMissingPath('props.game.data.hostingSubscriptionRequired')
             ->assertJsonMissingPath('props.settings')
             ->assertJsonMissingPath('props.auth')
             ->assertJsonPath('liveProps.game.listeners.0.events', ['game.changed']);

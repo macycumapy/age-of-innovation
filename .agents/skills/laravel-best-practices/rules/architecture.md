@@ -2,19 +2,26 @@
 
 ## Single-Purpose Action Classes
 
-Extract discrete business operations into invokable Action classes.
+Put each independent state-changing use case in a domain action with one public operation, `execute()`. The action owns the transaction for the complete operation, including any delegated actions. Put inserts, updates, and upserts in actions. Use services for shared domain rules and calculations.
 
 ```php
 class CreateOrderAction
 {
-    public function __construct(private InventoryService $inventory) {}
-
-    public function handle(array $data): Order
+    public function __construct(private ReserveInventoryAction $reserveInventory)
     {
-        $order = Order::create($data);
-        $this->inventory->reserve($order);
+    }
 
-        return $order;
+    public function execute(CreateOrderData $data): Order
+    {
+        return DB::transaction(function () use ($data): Order {
+            $order = Order::create([
+                'customer_id' => $data->customerId,
+                'total_minor' => $data->totalMinor,
+            ]);
+            $this->reserveInventory->execute($order);
+
+            return $order;
+        });
     }
 }
 ```
@@ -29,9 +36,11 @@ class OrderController extends Controller
 {
     public function store(StoreOrderRequest $request)
     {
-        $service = app(OrderService::class);
+        $createOrder = app(CreateOrderAction::class);
 
-        return $service->create($request->validated());
+        $order = $createOrder->execute($request->orderData());
+
+        return redirect()->route('orders.show', $order);
     }
 }
 ```
@@ -40,11 +49,15 @@ Correct:
 ```php
 class OrderController extends Controller
 {
-    public function __construct(private OrderService $service) {}
-
-    public function store(StoreOrderRequest $request)
+    public function __construct(private CreateOrderAction $createOrder)
     {
-        return $this->service->create($request->validated());
+    }
+
+    public function store(StoreOrderRequest $request): RedirectResponse
+    {
+        $order = $this->createOrder->execute($request->orderData());
+
+        return redirect()->route('orders.show', $order);
     }
 }
 ```
@@ -96,7 +109,7 @@ $posts = Post::latest()->paginate();
 
 ## Use Atomic Locks for Race Conditions
 
-Prevent race conditions with `Cache::lock()` or `lockForUpdate()`.
+Prevent race conditions with `Cache::lock()` or `lockForUpdate()`. Keep an existence check such as `hasEntry()` a plain read. For a locking read, call `lockForUpdate()` explicitly in the owning transaction or use a builder method whose name includes the lock, such as `lockForUser()`.
 
 ```php
 Cache::lock('order-processing-'.$order->id, 10)->block(5, function () use ($order) {

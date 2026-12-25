@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\GameEngine\Setup\Actions;
 
+use App\Domain\Billing\Actions\AuthorizeHostingStartAction;
 use App\Domain\Game\Enums\GameStatus;
 use App\Domain\GameEngine\Enums\GameActionType;
 use App\Domain\GameEngine\Enums\GameEventType;
@@ -28,6 +29,7 @@ final class StartGameAction
     public function __construct(
         private GameSetupPoolFactory $setupPoolFactory,
         private AppendGameHistoryAction $appendGameHistory,
+        private AuthorizeHostingStartAction $authorizeHostingStart,
     ) {
     }
 
@@ -64,6 +66,8 @@ final class StartGameAction
                     'game' => 'Все игроки должны подтвердить готовность.',
                 ]);
             }
+
+            $this->authorizeHostingStart->execute($user);
 
             $setupPool = $this->setupPoolFactory->createFromSeed(
                 playerCount: $players->count(),
@@ -137,7 +141,7 @@ final class StartGameAction
             );
 
             return $lockedGame->refresh();
-        });
+        }, attempts: 3);
     }
 
     /**

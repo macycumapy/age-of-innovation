@@ -10,6 +10,7 @@ import gamesBackgroundImage from '../../../images/background.jpg';
 
 const props = defineProps<{
     games: GameCollection;
+    canCreateLobby: boolean;
 }>();
 
 defineOptions({
@@ -130,7 +131,7 @@ function resetListItemPosition(element: Element): void {
                 <p class="text-sm text-muted-foreground">Создайте новую партию или вернитесь к существующей.</p>
             </div>
 
-            <CreateGameDialog />
+            <CreateGameDialog :can-create-lobby="canCreateLobby" />
         </div>
 
         <section class="grid gap-3 rounded-xl px-4 shadow-sm md:px-0">
