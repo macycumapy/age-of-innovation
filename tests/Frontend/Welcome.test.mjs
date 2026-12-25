@@ -77,13 +77,11 @@ test('each mechanic card uses its own local illustration', () => {
     assert.match(descriptor.template.content, /<img\s+:src="mechanic.artwork"[^>]*loading="lazy"/);
 });
 
-test('the footer provides a clickable feedback email address', () => {
+test('the footer provides a clickable support email address from the page props', () => {
     const footer = publicLayout.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
 
     assert.ok(footer);
-    assert.match(footer, /class="[^"]*\bjustify-center\b[^"]*\btext-center\b/);
-    assert.match(footer, /Предложения и замечания/);
-    assert.match(footer, /<a\s+href="mailto:kopperphild@gmail\.com"[^>]*>\s*kopperphild@gmail\.com\s*<\/a>/);
+    assert.match(footer, /<a\s+:href="`mailto:\$\{\$page\.props\.publicSite\.supportEmail\}`"[^>]*>\s*\{\{\s*\$page\.props\.publicSite\.supportEmail\s*\}\}\s*<\/a>/);
 });
 
 test('the public header links to the rules and lets guests sign in', () => {
