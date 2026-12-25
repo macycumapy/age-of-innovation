@@ -26,7 +26,6 @@ rm -f public/hot
 ./vendor/bin/sail up -d --no-deps --force-recreate --wait ssr
 ./vendor/bin/sail restart app horizon reverb
 ./vendor/bin/sail up -d --no-deps --force-recreate mcp nginx pulse
-./vendor/bin/sail up -d --no-deps scheduler
 ./vendor/bin/sail artisan up
 trap - EXIT
 rm -rf -- "$release_directory"

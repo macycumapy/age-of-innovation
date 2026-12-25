@@ -123,14 +123,12 @@ fi
             assert.equal(commands.includes('restart app horizon reverb'), failure === 'none');
 
             const pulseStartup = operations.indexOf('up -d --no-deps --force-recreate mcp nginx pulse');
-            const schedulerStartup = operations.indexOf('up -d --no-deps scheduler');
             assert.equal(pulseStartup !== -1, failure === 'none');
-            assert.equal(schedulerStartup !== -1, failure === 'none');
 
             if (failure === 'none') {
                 const migration = operations.indexOf('artisan migrate --seed --force --no-interaction');
                 assert.ok(migration !== -1 && migration < pulseStartup);
-                assert.ok(migration < schedulerStartup);
+                assert.doesNotMatch(commands, /\bscheduler\b/);
             }
 
             assert.equal(existsSync(join(directory, '.deploy/release')), failure !== 'none');
