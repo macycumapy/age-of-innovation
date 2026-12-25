@@ -61,11 +61,12 @@ printf '%s' "$1" > deployed-build
     });
 }
 
-for (const failure of ['none', 'missing-ssr', 'permissions', 'composer', 'migration', 'ssr-service']) {
-    test(`deployment repairs ownership before Composer and handles failures (${failure})`, () => {
+for (const failure of ['none', 'missing-ssr', 'startup', 'database', 'permissions', 'composer', 'migration', 'ssr-service']) {
+    test(`deployment starts its dependencies before Composer and handles failures (${failure})`, () => {
         const directory = mkdtempSync(join(tmpdir(), 'deployment-'));
 
         try {
+            mkdirSync(join(directory, 'bin'));
             mkdirSync(join(directory, 'vendor/bin'), { recursive: true });
             mkdirSync(join(directory, '.deploy/release/public/build'), { recursive: true });
             mkdirSync(join(directory, '.deploy/release/bootstrap/ssr'), { recursive: true });
@@ -76,6 +77,16 @@ for (const failure of ['none', 'missing-ssr', 'permissions', 'composer', 'migrat
                 writeFileSync(join(directory, '.deploy/release/bootstrap/ssr/app.js'), 'export {};');
             }
 
+            writeFileSync(join(directory, 'bin/docker'), `#!/usr/bin/env bash
+set -eu
+printf 'docker %s\\n' "$*" >> commands.log
+if [ "$DEPLOY_TEST_FAILURE" = startup ] && [ "$2" = up ]; then
+    exit 1
+fi
+if [ "$DEPLOY_TEST_FAILURE" = database ] && [ "$2" = exec ]; then
+    exit 1
+fi
+`, { mode: 0o755 });
             writeFileSync(join(directory, 'vendor/bin/sail'), `#!/usr/bin/env bash
 set -eu
 test "$APP_SERVICE" = app
@@ -95,7 +106,7 @@ fi
 `, { mode: 0o755 });
             const result = spawnSync('bash', ['deploy.sh', '.deploy/release'], {
                 cwd: directory,
-                env: { ...process.env, DEPLOY_TEST_FAILURE: failure },
+                env: { ...process.env, PATH: `${join(directory, 'bin')}:${process.env.PATH}`, DEPLOY_TEST_FAILURE: failure },
             });
             assert.equal(result.status, failure === 'none' ? 0 : 1, result.stderr.toString());
 
@@ -108,7 +119,26 @@ fi
 
             const commands = readFileSync(join(directory, 'commands.log'), 'utf8');
             const operations = commands.trimEnd().split('\n');
-            assert.equal(operations[0], 'exec -T --user root app chown -R sail:sail vendor bootstrap/cache storage');
+            assert.equal(operations[0], 'docker compose up -d --no-build --wait --wait-timeout 60 mysql redis app');
+
+            if (failure === 'startup') {
+                assert.equal(operations.length, 1);
+                assert.ok(existsSync(join(directory, '.deploy/release')));
+
+                return;
+            }
+
+            assert.equal(operations[1], 'docker compose exec -T mysql mysqladmin --protocol=TCP --host=127.0.0.1 --connect-timeout=2 --wait=15 --silent ping');
+
+            if (failure === 'database') {
+                assert.equal(operations.length, 2);
+                assert.match(result.stderr.toString(), /MySQL did not become ready for deployment/);
+                assert.ok(existsSync(join(directory, '.deploy/release')));
+
+                return;
+            }
+
+            assert.equal(operations[2], 'exec -T --user root app chown -R sail:sail vendor bootstrap/cache storage');
             assert.equal(commands.includes('composer install --no-dev --no-interaction'), failure !== 'permissions');
             assert.equal(commands.includes('artisan down --retry=60'), ['none', 'migration', 'ssr-service'].includes(failure));
 
@@ -120,14 +150,14 @@ fi
             assert.equal(existsSync(join(directory, 'public/build/manifest.json')), installed);
             assert.equal(existsSync(join(directory, 'bootstrap/ssr/app.js')), installed);
             assert.equal(commands.includes('up -d --no-deps --force-recreate --wait ssr'), installed);
-            assert.equal(commands.includes('restart app horizon reverb'), failure === 'none');
+            assert.equal(operations.includes('restart app'), failure === 'none');
 
-            const pulseStartup = operations.indexOf('up -d --no-deps --force-recreate mcp nginx pulse');
-            assert.equal(pulseStartup !== -1, failure === 'none');
+            const servicesStartup = operations.indexOf('up -d --no-deps --force-recreate horizon reverb mcp nginx pulse');
+            assert.equal(servicesStartup !== -1, failure === 'none');
 
             if (failure === 'none') {
                 const migration = operations.indexOf('artisan migrate --seed --force --no-interaction');
-                assert.ok(migration !== -1 && migration < pulseStartup);
+                assert.ok(migration !== -1 && migration < servicesStartup);
                 assert.doesNotMatch(commands, /\bscheduler\b/);
             }
 

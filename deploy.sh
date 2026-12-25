@@ -8,6 +8,12 @@ release_directory="${1:?Usage: deploy.sh RELEASE_DIRECTORY}"
 test -s "$release_directory/public/build/manifest.json" || { echo "Frontend build is missing" >&2; exit 1; }
 test -s "$release_directory/bootstrap/ssr/app.js" || { echo "SSR build is missing" >&2; exit 1; }
 
+docker compose up -d --no-build --wait --wait-timeout 60 mysql redis app
+if ! docker compose exec -T mysql mysqladmin --protocol=TCP --host=127.0.0.1 --connect-timeout=2 --wait=15 --silent ping; then
+    echo "MySQL did not become ready for deployment" >&2
+    exit 1
+fi
+
 ./vendor/bin/sail exec -T --user root app chown -R sail:sail vendor bootstrap/cache storage
 ./vendor/bin/sail composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 ./vendor/bin/sail artisan down --retry=60
@@ -24,8 +30,8 @@ cp -a "$release_directory/bootstrap/ssr/." bootstrap/ssr/
 rm -f public/hot
 
 ./vendor/bin/sail up -d --no-deps --force-recreate --wait ssr
-./vendor/bin/sail restart app horizon reverb
-./vendor/bin/sail up -d --no-deps --force-recreate mcp nginx pulse
+./vendor/bin/sail restart app
+./vendor/bin/sail up -d --no-deps --force-recreate horizon reverb mcp nginx pulse
 ./vendor/bin/sail artisan up
 trap - EXIT
 rm -rf -- "$release_directory"
