@@ -61,7 +61,7 @@ printf '%s' "$1" > deployed-build
     });
 }
 
-for (const failure of ['none', 'missing-ssr', 'startup', 'database', 'permissions', 'composer', 'migration', 'ssr-service']) {
+for (const failure of ['none', 'standalone', 'no-compose', 'missing-ssr', 'startup', 'redis-health', 'database', 'permissions', 'composer', 'migration', 'ssr-service']) {
     test(`deployment starts its dependencies before Composer and handles failures (${failure})`, () => {
         const directory = mkdtempSync(join(tmpdir(), 'deployment-'));
 
@@ -77,15 +77,46 @@ for (const failure of ['none', 'missing-ssr', 'startup', 'database', 'permission
                 writeFileSync(join(directory, '.deploy/release/bootstrap/ssr/app.js'), 'export {};');
             }
 
+            const composeCommands = `
+printf '%s %s\\n' "$compose" "$*" >> commands.log
+if [ "$DEPLOY_TEST_FAILURE" = startup ] && [ "$1" = up ]; then
+    exit 1
+fi
+if [ "$DEPLOY_TEST_FAILURE" = database ] && [ "$1" = exec ]; then
+    exit 1
+fi
+if [ "$1" = ps ]; then
+    printf '%s-container\\n' "$3"
+fi
+`;
             writeFileSync(join(directory, 'bin/docker'), `#!/usr/bin/env bash
 set -eu
-printf 'docker %s\\n' "$*" >> commands.log
-if [ "$DEPLOY_TEST_FAILURE" = startup ] && [ "$2" = up ]; then
-    exit 1
+if [ "$*" = 'compose version' ]; then
+    [[ "$DEPLOY_TEST_FAILURE" != standalone && "$DEPLOY_TEST_FAILURE" != no-compose ]]
+    exit
 fi
-if [ "$DEPLOY_TEST_FAILURE" = database ] && [ "$2" = exec ]; then
-    exit 1
+if [ "$1" = inspect ]; then
+    printf 'docker %s\\n' "$*" >> commands.log
+    if [[ "$DEPLOY_TEST_FAILURE:$4" == 'redis-health:redis-container' || "$DEPLOY_TEST_FAILURE:$4" == 'ssr-service:ssr-container' ]]; then
+        printf 'unhealthy\\n'
+    else
+        printf 'healthy\\n'
+    fi
+    exit
 fi
+test "$1" = compose
+shift
+compose='docker compose'
+${composeCommands}
+`, { mode: 0o755 });
+            writeFileSync(join(directory, 'bin/docker-compose'), `#!/usr/bin/env bash
+set -eu
+if [ "$1" = version ]; then
+    [ "$DEPLOY_TEST_FAILURE" = standalone ]
+    exit
+fi
+compose=docker-compose
+${composeCommands}
 `, { mode: 0o755 });
             writeFileSync(join(directory, 'vendor/bin/sail'), `#!/usr/bin/env bash
 set -eu
@@ -100,18 +131,17 @@ fi
 if [ "$DEPLOY_TEST_FAILURE" = migration ] && [[ "$*" == artisan\\ migrate* ]]; then
     exit 1
 fi
-if [ "$DEPLOY_TEST_FAILURE" = ssr-service ] && [[ "$*" == up*'--wait ssr' ]]; then
-    exit 1
-fi
 `, { mode: 0o755 });
+            const succeeded = ['none', 'standalone'].includes(failure);
+            const compose = failure === 'standalone' ? 'docker-compose' : 'docker compose';
             const result = spawnSync('bash', ['deploy.sh', '.deploy/release'], {
                 cwd: directory,
                 env: { ...process.env, PATH: `${join(directory, 'bin')}:${process.env.PATH}`, DEPLOY_TEST_FAILURE: failure },
             });
-            assert.equal(result.status, failure === 'none' ? 0 : 1, result.stderr.toString());
+            assert.equal(result.status, succeeded ? 0 : 1, result.stderr.toString());
 
-            if (failure === 'missing-ssr') {
-                assert.match(result.stderr.toString(), /SSR build is missing/);
+            if (['missing-ssr', 'no-compose'].includes(failure)) {
+                assert.match(result.stderr.toString(), failure === 'missing-ssr' ? /SSR build is missing/ : /Docker Compose is not available/);
                 assert.equal(existsSync(join(directory, 'commands.log')), false);
 
                 return;
@@ -119,7 +149,7 @@ fi
 
             const commands = readFileSync(join(directory, 'commands.log'), 'utf8');
             const operations = commands.trimEnd().split('\n');
-            assert.equal(operations[0], 'docker compose up -d --no-build --wait --wait-timeout 60 mysql redis app');
+            assert.equal(operations[0], `${compose} up -d --no-build mysql redis app`);
 
             if (failure === 'startup') {
                 assert.equal(operations.length, 1);
@@ -128,40 +158,57 @@ fi
                 return;
             }
 
-            assert.equal(operations[1], 'docker compose exec -T mysql mysqladmin --protocol=TCP --host=127.0.0.1 --connect-timeout=2 --wait=15 --silent ping');
+            assert.equal(operations[1], `${compose} ps -q redis`);
+            assert.equal(operations[2], 'docker inspect --format {{.State.Health.Status}} redis-container');
+
+            if (failure === 'redis-health') {
+                assert.equal(operations.length, 3);
+                assert.match(result.stderr.toString(), /redis did not become healthy during deployment/);
+                assert.ok(existsSync(join(directory, '.deploy/release')));
+
+                return;
+            }
+
+            assert.equal(operations[3], `${compose} exec -T mysql mysqladmin --protocol=TCP --host=127.0.0.1 --connect-timeout=2 --wait=15 --silent ping`);
 
             if (failure === 'database') {
-                assert.equal(operations.length, 2);
+                assert.equal(operations.length, 4);
                 assert.match(result.stderr.toString(), /MySQL did not become ready for deployment/);
                 assert.ok(existsSync(join(directory, '.deploy/release')));
 
                 return;
             }
 
-            assert.equal(operations[2], 'exec -T --user root app chown -R sail:sail vendor bootstrap/cache storage');
+            assert.equal(operations[4], 'exec -T --user root app chown -R sail:sail vendor bootstrap/cache storage');
             assert.equal(commands.includes('composer install --no-dev --no-interaction'), failure !== 'permissions');
-            assert.equal(commands.includes('artisan down --retry=60'), ['none', 'migration', 'ssr-service'].includes(failure));
+            assert.equal(commands.includes('artisan down --retry=60'), succeeded || ['migration', 'ssr-service'].includes(failure));
 
-            if (failure === 'none' || failure === 'migration') {
+            if (succeeded || ['migration', 'ssr-service'].includes(failure)) {
                 assert.ok(commands.trimEnd().endsWith('artisan up'));
             }
 
-            const installed = ['none', 'ssr-service'].includes(failure);
+            const installed = succeeded || failure === 'ssr-service';
             assert.equal(existsSync(join(directory, 'public/build/manifest.json')), installed);
             assert.equal(existsSync(join(directory, 'bootstrap/ssr/app.js')), installed);
-            assert.equal(commands.includes('up -d --no-deps --force-recreate --wait ssr'), installed);
-            assert.equal(operations.includes('restart app'), failure === 'none');
+            const ssrStartup = operations.indexOf(`${compose} up -d --no-deps --force-recreate ssr`);
+            assert.equal(ssrStartup !== -1, installed);
 
+            if (installed) {
+                assert.equal(operations[ssrStartup + 1], `${compose} ps -q ssr`);
+                assert.equal(operations[ssrStartup + 2], 'docker inspect --format {{.State.Health.Status}} ssr-container');
+            }
+
+            assert.equal(operations.includes('restart app'), succeeded);
             const servicesStartup = operations.indexOf('up -d --no-deps --force-recreate horizon reverb mcp nginx pulse');
-            assert.equal(servicesStartup !== -1, failure === 'none');
+            assert.equal(servicesStartup !== -1, succeeded);
 
-            if (failure === 'none') {
+            if (succeeded) {
                 const migration = operations.indexOf('artisan migrate --seed --force --no-interaction');
                 assert.ok(migration !== -1 && migration < servicesStartup);
                 assert.doesNotMatch(commands, /\bscheduler\b/);
             }
 
-            assert.equal(existsSync(join(directory, '.deploy/release')), failure !== 'none');
+            assert.equal(existsSync(join(directory, '.deploy/release')), !succeeded);
         } finally {
             rmSync(directory, { recursive: true, force: true });
         }
